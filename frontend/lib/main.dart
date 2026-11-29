@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:frontend/app_background.dart';
 import 'package:frontend/controllers/language_controller.dart';
 import 'package:frontend/locator.dart';
@@ -24,14 +25,12 @@ Future<void> main() async {
   Get.put(LanguageController());
  
 
-  runApp(const MyApp());
-
-  // runApp(
-  //   DevicePreview(
-  //     enabled: !kReleaseMode,
-  //     builder: (context) => const MyApp(),
-  //   ),
-  // );
+  runApp(
+    DevicePreview(
+      enabled: kDebugMode,
+      builder: (context) => const MyApp(),
+    ),
+  );
 }
 
 Future<void> _initConfig() async {

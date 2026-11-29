@@ -9,7 +9,9 @@ class AppBottomSheets {
   }) {
     // Get.back() closes routes on the root navigator, so the sheet/dialog must
     // live there too when it is opened from a page inside the nested navigator.
-    if (kIsWeb) {
+    // Phone-sized browser viewports (device emulation, phone browsers) keep
+    // the bottom sheet, same as the native apps.
+    if (kIsWeb && MediaQuery.of(context).size.width >= 600) {
       return showDialog<T>(
         context: context,
         useRootNavigator: true,
