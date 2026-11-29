@@ -218,4 +218,21 @@ const Map<String, String> kmKH = {
   'Your shift has been closed. You will be logged out now.':
       'វេនរបស់អ្នកត្រូវបានបិទ។ អ្នកនឹងត្រូវបានចាកចេញឥឡូវនេះ។',
   'OK': 'យល់ព្រម',
+  'Sales Report': 'របាយការណ៍ការលក់',
+  'Date Range Filter': 'តម្រងចន្លោះកាលបរិច្ឆេទ',
+  'Today': 'ថ្ងៃនេះ',
+  'Custom range': 'ចន្លោះផ្ទាល់ខ្លួន',
+  'From': 'ពី',
+  'To': 'ដល់',
+  'Sales Overview': 'ទិដ្ឋភាពទូទៅនៃការលក់',
+  'Total Sales': 'ការលក់សរុប',
+  'Paid Orders': 'ការបញ្ជាទិញបានបង់ប្រាក់',
+  'Average Order Value': 'តម្លៃមធ្យមនៃការបញ្ជាទិញ',
+  'Best Sellers': 'លក់ដាច់បំផុត',
+  'Item subtotal': 'សរុបរងទំនិញ',
+  'Sales': 'ការលក់',
+  'No sales in this range': 'មិនមានការលក់ក្នុងចន្លោះនេះទេ',
+  'Could not load the sales report': 'មិនអាចផ្ទុករបាយការណ៍ការលក់បានទេ',
+  'Sales reports are available to owners, admins and managers only.':
+      'របាយការណ៍ការលក់អាចមើលបានតែដោយម្ចាស់ហាង អ្នកគ្រប់គ្រងប្រព័ន្ធ និងអ្នកគ្រប់គ្រងហាងប៉ុណ្ណោះ។',
 };

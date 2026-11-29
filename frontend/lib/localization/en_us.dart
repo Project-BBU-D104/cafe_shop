@@ -218,4 +218,21 @@ const Map<String, String> enUS = {
   'Your shift has been closed. You will be logged out now.':
       'Your shift has been closed. You will be logged out now.',
   'OK': 'OK',
+  'Sales Report': 'Sales Report',
+  'Date Range Filter': 'Date Range Filter',
+  'Today': 'Today',
+  'Custom range': 'Custom range',
+  'From': 'From',
+  'To': 'To',
+  'Sales Overview': 'Sales Overview',
+  'Total Sales': 'Total Sales',
+  'Paid Orders': 'Paid Orders',
+  'Average Order Value': 'Average Order Value',
+  'Best Sellers': 'Best Sellers',
+  'Item subtotal': 'Item subtotal',
+  'Sales': 'Sales',
+  'No sales in this range': 'No sales in this range',
+  'Could not load the sales report': 'Could not load the sales report',
+  'Sales reports are available to owners, admins and managers only.':
+      'Sales reports are available to owners, admins and managers only.',
 };

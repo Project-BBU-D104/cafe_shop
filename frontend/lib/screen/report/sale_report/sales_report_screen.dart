@@ -1,114 +1,94 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
+import 'package:frontend/global.dart';
+import 'package:frontend/services/main_service/sales_report_service.dart';
 import 'package:frontend/widget/custom_app_bar.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 class SalesReportScreen extends StatefulWidget {
-  const SalesReportScreen({super.key});
+  SalesReportScreen({super.key, SalesReportService? service})
+    : _service = service ?? SalesReportService();
+
+  final SalesReportService _service;
 
   @override
-  State<SalesReportScreen> createState() =>
-      _SalesReportScreenState();
+  State<SalesReportScreen> createState() => _SalesReportScreenState();
 }
 
 class _SalesReportScreenState extends State<SalesReportScreen> {
-  DateTime startDate = DateTime(2026, 10, 1);
-  DateTime endDate = DateTime(2026, 10, 31);
-
-  bool showKpi = true;
-  bool showChart = true;
-  bool showTable = true;
-
-  String searchText = '';
-
   final dateFormat = DateFormat('dd MMM yyyy');
-  final currencyFormat = NumberFormat('#,##0.00');
+  final queryFormat = DateFormat('yyyy-MM-dd');
 
-  final List<Map<String, dynamic>> sales = [
-    {
-      'invoice': 'INV-001',
-      'customer': 'John',
-      'date': DateTime(2026, 10, 2),
-      'total': 150.00,
-      'status': 'Paid',
-    },
-    {
-      'invoice': 'INV-002',
-      'customer': 'David',
-      'date': DateTime(2026, 10, 5),
-      'total': 230.00,
-      'status': 'Paid',
-    },
-    {
-      'invoice': 'INV-003',
-      'customer': 'Sokha',
-      'date': DateTime(2026, 10, 8),
-      'total': 95.50,
-      'status': 'Pending',
-    },
-    {
-      'invoice': 'INV-004',
-      'customer': 'Dara',
-      'date': DateTime(2026, 10, 12),
-      'total': 320.00,
-      'status': 'Paid',
-    },
-    {
-      'invoice': 'INV-005',
-      'customer': 'Lina',
-      'date': DateTime(2026, 10, 15),
-      'total': 180.00,
-      'status': 'Paid',
-    },
-    {
-      'invoice': 'INV-006',
-      'customer': 'Vanna',
-      'date': DateTime(2026, 10, 20),
-      'total': 275.00,
-      'status': 'Pending',
-    },
-  ];
+  bool _custom = false;
+  DateTime? _from;
+  DateTime? _to;
+  Map<String, dynamic>? _lastData;
+  Future<Map<String, dynamic>>? _request;
 
-  List<Map<String, dynamic>> get filteredSales {
-    return sales.where((sale) {
-      final DateTime date = sale['date'];
+  /// Same rule as GET /reports/sales (role:owner,admin,manager).
+  bool get _canView {
+    final user = storage.lastUserLoginRead['user'];
+    final String role = user is Map ? (user['role'] ?? '').toString() : '';
 
-      final bool inDateRange =
-          !date.isBefore(DateUtils.dateOnly(startDate)) &&
-          !date.isAfter(DateUtils.dateOnly(endDate));
-
-      final String invoice =
-          sale['invoice'].toString().toLowerCase();
-      final String customer =
-          sale['customer'].toString().toLowerCase();
-      final String query = searchText.toLowerCase();
-
-      final bool matchesSearch =
-          invoice.contains(query) ||
-          customer.contains(query);
-
-      return inDateRange && matchesSearch;
-    }).toList();
+    return const ['owner', 'admin', 'manager'].contains(role);
   }
 
-  double get totalSales {
-    return filteredSales.fold<double>(
-      0,
-      (sum, sale) => sum + (sale['total'] as num).toDouble(),
+  @override
+  void initState() {
+    super.initState();
+    if (_canView) _startFetch();
+  }
+
+  void _startFetch({String? from, String? to}) {
+    final future = widget._service.fetch(from: from, to: to);
+    setState(() {
+      _request = future;
+    });
+    future
+        .then((data) {
+          // A stale response must not replace the selected range's data.
+          if (!mounted || _request != future) return;
+          setState(() => _lastData = data);
+        })
+        .catchError((_) {});
+  }
+
+  Future<void> _refresh() async {
+    _startFetch(
+      from: _custom ? queryFormat.format(_from!) : null,
+      to: _custom ? queryFormat.format(_to!) : null,
+    );
+    try {
+      await _request;
+    } catch (_) {
+      // FutureBuilder renders the error; the indicator only needs to stop.
+    }
+  }
+
+  void _selectToday() {
+    setState(() => _custom = false);
+    _startFetch();
+  }
+
+  void _selectCustom() {
+    // Anchor the pickers to the shop dates the report returned, not the device clock.
+    _from ??=
+        DateTime.tryParse((_lastData?['from'] ?? '').toString()) ??
+        DateTime.now();
+    _to ??=
+        DateTime.tryParse((_lastData?['to'] ?? '').toString()) ??
+        DateTime.now();
+    setState(() => _custom = true);
+    _startFetch(
+      from: queryFormat.format(_from!),
+      to: queryFormat.format(_to!),
     );
   }
 
-  int get totalOrders => filteredSales.length;
-
-  double get averageOrderValue {
-    if (totalOrders == 0) return 0;
-    return totalSales / totalOrders;
-  }
-
-  Future<void> chooseDate(bool isStart) async {
+  Future<void> _chooseDate(bool isStart) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: isStart ? startDate : endDate,
+      initialDate: (isStart ? _from : _to) ?? DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
@@ -117,19 +97,25 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
 
     setState(() {
       if (isStart) {
-        startDate = picked;
-
-        if (startDate.isAfter(endDate)) {
-          endDate = startDate;
-        }
+        _from = picked;
+        if (_to == null || _to!.isBefore(picked)) _to = picked;
       } else {
-        endDate = picked;
-
-        if (endDate.isBefore(startDate)) {
-          startDate = endDate;
-        }
+        _to = picked;
+        if (_from == null || _from!.isAfter(picked)) _from = picked;
       }
     });
+    _startFetch(
+      from: queryFormat.format(_from!),
+      to: queryFormat.format(_to!),
+    );
+  }
+
+  /// Keep the shop-local wall time the API supplied, whatever the device zone.
+  String wallTime(String iso) {
+    final parts = iso.split('T');
+    return parts.length == 2
+        ? '${parts[0]} ${parts[1].substring(0, 5)}'
+        : iso;
   }
 
   Widget sectionTitle(String title, IconData icon) {
@@ -140,10 +126,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -164,15 +147,12 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         overflow: TextOverflow.ellipsis,
       ),
       style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       ),
     );
   }
 
-  Widget buildDateFilter() {
+  Widget buildFilter() {
     return Card(
       elevation: 1,
       child: Padding(
@@ -180,64 +160,69 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sectionTitle(
-              'Date Range Filter',
-              Icons.date_range,
+            sectionTitle('Date Range Filter'.tr, Icons.date_range),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text('Today'.tr),
+                  selected: !_custom,
+                  onSelected: (_) => _selectToday(),
+                ),
+                ChoiceChip(
+                  label: Text('Custom range'.tr),
+                  selected: _custom,
+                  onSelected: (_) => _selectCustom(),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            if (_custom) ...[
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final fromButton = dateButton(
+                    label: 'From'.tr,
+                    date: _from!,
+                    icon: Icons.calendar_today,
+                    onPressed: () => _chooseDate(true),
+                  );
+                  final toButton = dateButton(
+                    label: 'To'.tr,
+                    date: _to!,
+                    icon: Icons.event,
+                    onPressed: () => _chooseDate(false),
+                  );
 
-            // Keep both date filters in the same section.
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final bool isWide =
-                    constraints.maxWidth >= 450;
+                  if (constraints.maxWidth >= 450) {
+                    return Row(
+                      children: [
+                        Expanded(child: fromButton),
+                        const SizedBox(width: 12),
+                        Expanded(child: toButton),
+                      ],
+                    );
+                  }
 
-                final fromButton = dateButton(
-                  label: 'From',
-                  date: startDate,
-                  icon: Icons.calendar_today,
-                  onPressed: () => chooseDate(true),
-                );
-
-                final toButton = dateButton(
-                  label: 'To',
-                  date: endDate,
-                  icon: Icons.event,
-                  onPressed: () => chooseDate(false),
-                );
-
-                if (isWide) {
-                  return Row(
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: fromButton),
-                      const SizedBox(width: 12),
-                      Expanded(child: toButton),
+                      fromButton,
+                      const SizedBox(height: 8),
+                      toButton,
                     ],
                   );
-                }
-
-                return Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.stretch,
-                  children: [
-                    fromButton,
-                    const SizedBox(height: 8),
-                    toButton,
-                  ],
-                );
-              },
-            ),
+                },
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget buildKpiCard({
-    required String title,
-    required String value,
-    required Color color,
-  }) {
+  Widget kpiCard({required String title, required String value}) {
     return Card(
       elevation: 2,
       child: Padding(
@@ -245,14 +230,9 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            
-            
             Text(
               title,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             ),
             const SizedBox(height: 6),
             FittedBox(
@@ -272,26 +252,17 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
-  Widget buildKpiSection() {
+  Widget buildKpiSection(Map summary, String currency) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        sectionTitle('Sales Overview', Icons.dashboard),
+        sectionTitle('Sales Overview'.tr, Icons.dashboard),
         const SizedBox(height: 12),
-
         LayoutBuilder(
           builder: (context, constraints) {
-            final int columns =
-                constraints.maxWidth >= 900
-                    ? 3
-                    : constraints.maxWidth >= 500
-                        ? 3
-                        : 1;
-
+            final int columns = constraints.maxWidth >= 500 ? 3 : 1;
             final double itemWidth =
-                (constraints.maxWidth -
-                    (columns - 1) * 12) /
-                columns;
+                (constraints.maxWidth - (columns - 1) * 12) / columns;
 
             return Wrap(
               spacing: 12,
@@ -299,30 +270,23 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
               children: [
                 SizedBox(
                   width: itemWidth,
-                  child: buildKpiCard(
-                    title: 'Total Sales',
-                    value:
-                        '\$${currencyFormat.format(totalSales)}',
-                    
-                    color: const Color(0xff35180C),
+                  child: kpiCard(
+                    title: 'Total Sales'.tr,
+                    value: '${summary['total_sales']} $currency',
                   ),
                 ),
                 SizedBox(
                   width: itemWidth,
-                  child: buildKpiCard(
-                    title: 'Total Orders',
-                    value: '$totalOrders',
-                   
-                    color: const Color(0xff9A4D21),
+                  child: kpiCard(
+                    title: 'Paid Orders'.tr,
+                    value: '${summary['paid_order_count']}',
                   ),
                 ),
                 SizedBox(
                   width: itemWidth,
-                  child: buildKpiCard(
-                    title: 'Average Order',
-                    value:
-                        '\$${currencyFormat.format(averageOrderValue)}',
-                    color: const Color(0xff6F4E37),
+                  child: kpiCard(
+                    title: 'Average Order Value'.tr,
+                    value: '${summary['average_order_value']} $currency',
                   ),
                 ),
               ],
@@ -333,32 +297,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
-  Widget buildChartSection() {
-    // Sales total for each day in the selected date range.
-    final List<FlSpot> spots = [];
-
-    for (int i = 0; i < 7; i++) {
-      final DateTime day =
-          startDate.add(Duration(days: i));
-
-      final double dayTotal = filteredSales
-          .where((sale) =>
-              DateUtils.isSameDay(sale['date'], day))
-          .fold<double>(
-            0,
-            (sum, sale) =>
-                sum + (sale['total'] as num).toDouble(),
-          );
-
-      spots.add(FlSpot(i.toDouble(), dayTotal));
-    }
-
-    final double maxY = spots.fold<double>(
-      0,
-      (maximum, spot) =>
-          spot.y > maximum ? spot.y : maximum,
-    );
-
+  Widget buildBestSellers(List<Map> sellers, String currency) {
     return Card(
       elevation: 1,
       child: Padding(
@@ -366,157 +305,38 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sectionTitle(
-              'Sales Chart',
-              Icons.show_chart,
-            ),
-            const SizedBox(height: 24),
-
-            SizedBox(
-              height: 250,
-              child: LineChart(
-                LineChartData(
-                  minY: 0,
-                  maxY: maxY == 0 ? 100 : maxY * 1.2,
-                  gridData: const FlGridData(
-                    show: true,
+            sectionTitle('Best Sellers'.tr, Icons.star_outline),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Product'.tr,
+                    style: TextStyle(color: Colors.grey.shade600),
                   ),
-                  borderData: FlBorderData(
-                    show: true,
-                  ),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: false,
-                      ),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: false,
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        interval: 1,
-                        getTitlesWidget: (value, meta) {
-                          final int index = value.toInt();
-
-                          if (index < 0 || index >= 7) {
-                            return const SizedBox.shrink();
-                          }
-
-                          final DateTime day =
-                              startDate.add(
-                            Duration(days: index),
-                          );
-
-                          return Padding(
-                            padding:
-                                const EdgeInsets.only(top: 8),
-                            child: Text(
-                              DateFormat('dd/MM').format(day),
-                              style: const TextStyle(
-                                fontSize: 10,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    leftTitles: const AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 45,
-                      ),
-                    ),
-                  ),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: spots,
-                      isCurved: true,
-                      barWidth: 3,
-                      color: const Color(0xff35180C),
-                      dotData: const FlDotData(
-                        show: true,
-                      ),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: const Color(0xff35180C).withValues(
-                          alpha: 0.15,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
-              ),
+                Text(
+                  'Item subtotal'.tr,
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget buildTableSection() {
-    return Card(
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            sectionTitle(
-              'Sales Details',
-              Icons.receipt_long,
-            ),
-             
-
-           
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  columns: const [
-                    DataColumn(label: Text('Invoice')),
-                    DataColumn(label: Text('Customer')),
-                    DataColumn(label: Text('Date')),
-                    DataColumn(
-                      label: Text('Total'),
-                      numeric: true,
+            const SizedBox(height: 8),
+            for (final (index, item) in sellers.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${index + 1}. ${item['product_name']} (${item['variant_name']})',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    DataColumn(label: Text('Status')),
+                    Text('${'Qty'.tr} ${item['quantity']}'),
+                    const SizedBox(width: 12),
+                    Text('${item['item_subtotal']} $currency'),
                   ],
-                  rows: filteredSales.map((sale) {
-                    final bool isPaid =
-                        sale['status'] == 'Paid';
-
-                    return DataRow(
-                      cells: [
-                        DataCell(Text(sale['invoice'])),
-                        DataCell(Text(sale['customer'])),
-                        DataCell(
-                          Text(dateFormat.format(
-                            sale['date'],
-                          )),
-                        ),
-                        DataCell(
-                          Text(
-                            '\$${currencyFormat.format(sale['total'])}',
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            sale['status'],
-                            style: TextStyle(
-                              color: isPaid
-                                  ? Colors.green
-                                  : Colors.orange,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }).toList(),
                 ),
               ),
           ],
@@ -525,59 +345,97 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
-  Widget visibilityCheckbox({
-    required String title,
-    required bool value,
-    required ValueChanged<bool?> onChanged,
-  }) {
-    return CheckboxListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      title: Text(title),
-      value: value,
-      onChanged: onChanged,
-      controlAffinity: ListTileControlAffinity.leading,
+  Widget buildSales(List<Map> sales, String currency) {
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            sectionTitle('Sales'.tr, Icons.receipt_long),
+            const SizedBox(height: 8),
+            for (final sale in sales)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text((sale['order_number'] ?? '').toString()),
+                subtitle: Text(
+                  '${wallTime((sale['paid_at'] ?? '').toString())} · ${sale['payment_method']}',
+                ),
+                trailing: Text('${sale['amount_paid']} $currency'),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget buildCustomizeReport() {
+  Widget stateCard(IconData icon, String message) {
     return Card(
       elevation: 1,
-      child: ExpansionTile(
-        leading: const Icon(Icons.tune),
-        title: const Text(
-          'Customize Report',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Icon(icon, size: 40, color: const Color(0xff6F4E37)),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+          ],
         ),
-        childrenPadding:
-            const EdgeInsets.symmetric(horizontal: 16),
-        children: [
-          visibilityCheckbox(
-            title: 'Show KPI Cards',
-            value: showKpi,
-            onChanged: (value) {
-              setState(() => showKpi = value ?? true);
-            },
-          ),
-          visibilityCheckbox(
-            title: 'Show Sales Chart',
-            value: showChart,
-            onChanged: (value) {
-              setState(() => showChart = value ?? true);
-            },
-          ),
-          visibilityCheckbox(
-            title: 'Show Sales Table',
-            value: showTable,
-            onChanged: (value) {
-              setState(() => showTable = value ?? true);
-            },
-          ),
-          const SizedBox(height: 8),
+      ),
+    );
+  }
+
+  Widget buildError() {
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 40,
+              color: Color(0xff9A4D21),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Could not load the sales report'.tr,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Check your connection and try again.'.tr,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(onPressed: _refresh, child: Text('Retry'.tr)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildReport(Map<String, dynamic> data) {
+    final String currency = (data['currency'] ?? 'USD').toString();
+    final summary = data['summary'] as Map;
+    final sellers = (data['best_sellers'] as List).cast<Map>();
+    final sales = (data['sales'] as List).cast<Map>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildKpiSection(summary, currency),
+        const SizedBox(height: 16),
+        if (sales.isEmpty)
+          stateCard(Icons.receipt_long_outlined, 'No sales in this range'.tr)
+        else ...[
+          buildBestSellers(sellers, currency),
+          const SizedBox(height: 16),
+          buildSales(sales, currency),
         ],
-      ),
+      ],
     );
   }
 
@@ -585,70 +443,70 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: "Sales Report" ,
+        title: 'Sales Report',
         centerTitle: false,
-        showRefresh: true,
-        onRefresh: () => setState(() {
-          
-        }),
-        actions: [
-          IconButton(
-            tooltip: 'Reset filters',
-            icon: const Icon(Icons.refresh, color: Color(0xff24130C)),
-            onPressed: () {
-              setState(() {
-                startDate = DateTime(2026, 10, 1);
-                endDate = DateTime(2026, 10, 31);
-                searchText = '';
-              });
-            },
-          ),
-        ],
+        showRefresh: _canView,
+        onRefresh: _refresh,
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final double contentWidth =
-                constraints.maxWidth > 1200
-                    ? 1200
-                    : constraints.maxWidth;
-
-            return Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: contentWidth,
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    // The two date filters stay grouped.
-                    buildDateFilter(),
-
-                    const SizedBox(height: 16),
-
-                    buildCustomizeReport(),
-
-                    if (showKpi) ...[
-                      const SizedBox(height: 16),
-                      buildKpiSection(),
-                    ],
-
-                    if (showChart) ...[
-                      const SizedBox(height: 16),
-                      buildChartSection(),
-                    ],
-
-                    if (showTable) ...[
-                      const SizedBox(height: 16),
-                      buildTableSection(),
-                    ],
-
-                    const SizedBox(height: 24),
-                  ],
+        child: !_canView
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(
+                    'Sales reports are available to owners, admins and managers only.'
+                        .tr,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
+              )
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  final double contentWidth = constraints.maxWidth > 1200
+                      ? 1200
+                      : constraints.maxWidth;
+
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: contentWidth,
+                      child: RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            buildFilter(),
+                            const SizedBox(height: 16),
+                            FutureBuilder<Map<String, dynamic>>(
+                              future: _request,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState ==
+                                    ConnectionState.waiting) {
+                                  return const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 48),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                }
+                                if (snapshot.hasError) return buildError();
+
+                                final data = snapshot.data;
+                                if (data == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                return buildReport(data);
+                              },
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }
