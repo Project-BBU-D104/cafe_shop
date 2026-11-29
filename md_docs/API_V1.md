@@ -235,6 +235,34 @@ PATCH /api/v1/orders/1/status                             {"status":"completed"}
 POST  /api/v1/orders/1/pay                                {"method":"cash"}
 ```
 
+### Sales report
+
+| Method | Full URL | Access |
+|---|---|---|
+| GET | `http://127.0.0.1:8000/api/v1/reports/sales` | owner, admin, manager |
+
+Returns the shop's paid, non-cancelled sales for Today (in the shop's
+timezone) by default, or for an inclusive custom range when both `from` and
+`to` are sent as shop-local `YYYY-MM-DD`. A missing partner, an impossible
+date or a reversed range returns `422`. Sales belong to the payment day
+(`paid_at`), not the order creation day, and are listed newest payment first.
+
+Money is a two-decimal string. `total_sales` and `amount_paid` use the final
+charged total (after discount, including tax). `item_subtotal` is the item
+snapshot price before order-level discounts and tax. `average_order_value`
+is `total_sales / paid_order_count` rounded half-up to cents (`0.00` when
+there are no sales). Best sellers rank by quantity descending, then product
+and variant name ascending, using the names recorded on the order items —
+renamed or deleted variants keep their receipt names. `paid_at` carries the
+shop's UTC offset.
+
+```json
+{"data":{"from":"2026-11-29","to":"2026-11-29","currency":"USD",
+  "summary":{"total_sales":"2.50","paid_order_count":1,"average_order_value":"2.50"},
+  "best_sellers":[{"product_name":"Latte","variant_name":"Hot","quantity":1,"item_subtotal":"2.50"}],
+  "sales":[{"order_number":"BB-EXAMPLE","paid_at":"2026-11-29T09:00:00+07:00","payment_method":"cash","amount_paid":"2.50"}]}}
+```
+
 ## Responses
 
 Resource responses use a `data` field; collections may also include
@@ -250,7 +278,6 @@ These routes are in the architecture plan but are not registered in Laravel.
 | GET | `http://127.0.0.1:8000/api/v1/tables` | List table availability |
 | PATCH | `http://127.0.0.1:8000/api/v1/tables/{table}/status` | Update table status |
 | GET/PATCH | `http://127.0.0.1:8000/api/v1/settings` | Read or update shop settings |
-| GET | `http://127.0.0.1:8000/api/v1/reports/sales` | Sales by date range |
 | GET | `http://127.0.0.1:8000/api/v1/reports/best-sellers` | Best sellers |
 | GET | `http://127.0.0.1:8000/api/v1/reports/staff-revenue` | Revenue by staff member |
 

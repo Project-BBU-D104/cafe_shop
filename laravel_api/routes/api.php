@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductIngredientController;
 use App\Http\Controllers\Api\V1\ProductVariantController;
+use App\Http\Controllers\Api\V1\SalesReportController;
 use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -43,6 +44,7 @@ Route::prefix('v1')->group(function (): void {
             Route::apiResource('ingredients', IngredientController::class);
             Route::post('ingredients/{ingredient}/movements', [InventoryMovementController::class, 'store'])->whereNumber('ingredient');
             Route::get('inventory/movements', [InventoryMovementController::class, 'index']);
+            Route::get('reports/sales', SalesReportController::class);
         });
         // Cashiers take and progress orders, so every authenticated staff member can use these.
         Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store'])->where(['order' => '[0-9]+']);
