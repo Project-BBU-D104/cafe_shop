@@ -9,10 +9,6 @@
       "dart": {
         "type": "local",
         "command": ["dart", "mcp-server"]
-      },
-      "playwright": {
-        "type": "local",
-        "command": ["npx", "-y", "@playwright/mcp@latest"]
       }
     }
   }

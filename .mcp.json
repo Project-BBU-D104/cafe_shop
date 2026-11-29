@@ -9,11 +9,6 @@
         "type": "stdio",
         "command": "dart",
         "args": ["mcp-server"]
-        },
-    "playwright": {
-        "type": "stdio",
-        "command": "npx",
-        "args": ["@playwright/mcp@latest"]
         }
     }
 }
