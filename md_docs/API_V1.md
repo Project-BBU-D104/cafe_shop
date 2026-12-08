@@ -265,7 +265,7 @@ shop's UTC offset.
 {"data":{"from":"2026-11-29","to":"2026-11-29","currency":"USD",
   "summary":{"total_sales":"2.50","paid_order_count":1,"average_order_value":"2.50"},
   "best_sellers":[{"product_name":"Latte","variant_name":"Hot","quantity":1,"item_subtotal":"2.50"}],
-  "sales":[{"order_id":1,"order_number":"O-20261129-001","paid_at":"2026-11-29T09:00:00+07:00","payment_method":"cash","amount_paid":"2.50"}]}}
+  "sales":[{"order_id":1,"order_number":"O-20261129-001","order_items":[{"product_name":"Latte","variant_name":"Hot","quantity":1}],"paid_at":"2026-11-29T09:00:00+07:00","payment_method":"cash","amount_paid":"2.50"}]}}
 ```
 
 ## Responses

@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SalesReportRequest;
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 
@@ -73,6 +74,11 @@ class SalesReportController extends Controller
             'sales' => $orders->map(fn (Order $order): array => [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
+                'order_items' => $order->items->map(fn (OrderItem $item): array => [
+                    'product_name' => $item->product_name,
+                    'variant_name' => $item->variant_name,
+                    'quantity' => $item->quantity,
+                ])->values(),
                 'paid_at' => $order->paid_at->setTimezone($timezone)->format('Y-m-d\TH:i:sP'),
                 'payment_method' => $order->payment_method->value,
                 'amount_paid' => (string) $order->total_amount,

@@ -43,10 +43,17 @@ class SalesReportApiTest extends TestCase
             ->assertJsonPath('data.sales.0.order_id', $second->id)
             ->assertJsonPath('data.sales.0.order_number', $second->order_number)
             ->assertJsonPath('data.sales.0.amount_paid', '0.00')
+            ->assertJsonCount(1, 'data.sales.0.order_items')
+            ->assertJsonPath('data.sales.0.order_items.0.product_name', 'Tea')
+            ->assertJsonPath('data.sales.0.order_items.0.variant_name', 'Iced')
+            ->assertJsonPath('data.sales.0.order_items.0.quantity', 1)
             ->assertJsonPath('data.sales.1.order_id', $first->id)
             ->assertJsonPath('data.sales.1.order_number', $first->order_number)
             ->assertJsonPath('data.sales.1.payment_method', 'cash')
-            ->assertJsonPath('data.sales.1.amount_paid', '5.50');
+            ->assertJsonPath('data.sales.1.amount_paid', '5.50')
+            ->assertJsonCount(2, 'data.sales.1.order_items')
+            ->assertJsonPath('data.sales.1.order_items.0.product_name', 'Latte')
+            ->assertJsonPath('data.sales.1.order_items.0.quantity', 2);
     }
 
     public function test_report_uses_shop_payment_day(): void

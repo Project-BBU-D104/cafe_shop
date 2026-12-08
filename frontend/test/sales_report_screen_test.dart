@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/locator.dart';
@@ -154,9 +155,8 @@ void main() {
 
     expect(find.text('BB-EXAMPLE'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
-    expect(find.text('Qty 1'), findsOneWidget);
-    // Total, average, best-seller subtotal and the receipt all read 2.50 USD.
-    expect(find.text('2.50 USD'), findsNWidgets(4));
+    expect(find.text('Best Sellers'), findsNothing);
+    expect(find.text(r'$2.50'), findsNWidgets(3));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byIcon(CupertinoIcons.back));
@@ -195,7 +195,7 @@ void main() {
 
     expect(find.text('BB-SECOND'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('Qty 2'), findsOneWidget);
+    expect(find.text('Best Sellers'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -297,6 +297,66 @@ void main() {
     expect(find.text('BB-EXAMPLE'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('PDF export asks for A4 orientation and can be cancelled', (
+    tester,
+  ) async {
+    _phoneWidth(tester);
+    final fake = _FakeSalesReportService();
+    await _open(tester, fake);
+    expect(find.text('Export PDF'), findsNothing);
+    fake.complete(0, _report());
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Export PDF'));
+    await tester.tap(find.text('Export PDF'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Paper size: A4'), findsOneWidget);
+    expect(find.text('Portrait'), findsOneWidget);
+    await tester.tap(find.byType(DropdownButtonFormField<bool>));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text('Landscape').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'missing printing plugin gives restart guidance without opening a broken preview',
+    (tester) async {
+      const channel = MethodChannel('net.nfet.printing');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (_) async => <String, dynamic>{},
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      _phoneWidth(tester);
+      final fake = _FakeSalesReportService();
+      await _open(tester, fake);
+      fake.complete(0, _report());
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Print preview'));
+      await tester.tap(find.text('Print preview'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Please fully restart the app to enable print preview.'),
+        findsOneWidget,
+      );
+      expect(find.text('Order Report'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('cashier sees a management access message', (tester) async {
     _phoneWidth(tester);

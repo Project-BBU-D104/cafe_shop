@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:frontend/global.dart';
 import 'package:frontend/services/main_service/sales_report_service.dart';
 import 'package:frontend/widget/custom_app_bar.dart';
+import 'package:frontend/utils/order_report_export.dart';
+import 'package:frontend/utils/order_report_file_saver.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
 
 class SalesReportScreen extends StatefulWidget {
   SalesReportScreen({super.key, SalesReportService? service})
@@ -20,6 +25,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   final queryFormat = DateFormat('yyyy-MM-dd');
 
   bool _custom = false;
+  bool _exporting = false;
   DateTime? _from;
   DateTime? _to;
   Map<String, dynamic>? _lastData;
@@ -79,10 +85,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         DateTime.tryParse((_lastData?['to'] ?? '').toString()) ??
         DateTime.now();
     setState(() => _custom = true);
-    _startFetch(
-      from: queryFormat.format(_from!),
-      to: queryFormat.format(_to!),
-    );
+    _startFetch(from: queryFormat.format(_from!), to: queryFormat.format(_to!));
   }
 
   Future<void> _chooseDate(bool isStart) async {
@@ -104,18 +107,13 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         if (_from == null || _from!.isAfter(picked)) _from = picked;
       }
     });
-    _startFetch(
-      from: queryFormat.format(_from!),
-      to: queryFormat.format(_to!),
-    );
+    _startFetch(from: queryFormat.format(_from!), to: queryFormat.format(_to!));
   }
 
   /// Keep the shop-local wall time the API supplied, whatever the device zone.
   String wallTime(String iso) {
     final parts = iso.split('T');
-    return parts.length == 2
-        ? '${parts[0]} ${parts[1].substring(0, 5)}'
-        : iso;
+    return parts.length == 2 ? '${parts[0]} ${parts[1].substring(0, 5)}' : iso;
   }
 
   Widget sectionTitle(String title, IconData icon) {
@@ -207,11 +205,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      fromButton,
-                      const SizedBox(height: 8),
-                      toButton,
-                    ],
+                    children: [fromButton, const SizedBox(height: 8), toButton],
                   );
                 },
               ),
@@ -295,7 +289,10 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
                   width: itemWidth,
                   child: kpiCard(
                     title: 'Average Order Value'.tr,
-                    value: formatMoney(summary['average_order_value'], currency),
+                    value: formatMoney(
+                      summary['average_order_value'],
+                      currency,
+                    ),
                   ),
                 ),
               ],
@@ -365,11 +362,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 40,
-              color: Color(0xff9A4D21),
-            ),
+            const Icon(Icons.error_outline, size: 40, color: Color(0xff9A4D21)),
             const SizedBox(height: 12),
             Text(
               'Could not load the sales report'.tr,
@@ -397,6 +390,36 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _exporting
+                  ? null
+                  : () => _exportReport(data, pdf: true),
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: Text('Export PDF'.tr),
+            ),
+            OutlinedButton.icon(
+              onPressed: _exporting
+                  ? null
+                  : () => _exportReport(data, pdf: false),
+              icon: const Icon(Icons.table_chart_outlined, size: 18),
+              label: Text('Export Excel'.tr),
+            ),
+            OutlinedButton.icon(
+              onPressed: _exporting ? null : () => _printPreview(data),
+              icon: const Icon(Icons.print_outlined, size: 18),
+              label: Text('Print preview'.tr),
+            ),
+          ],
+        ),
+        if (_exporting) ...[
+          const SizedBox(height: 8),
+          const LinearProgressIndicator(),
+        ],
+        const SizedBox(height: 16),
         buildKpiSection(summary, currency),
         const SizedBox(height: 16),
         if (sales.isEmpty)
@@ -404,6 +427,173 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         else
           buildSales(sales, currency),
       ],
+    );
+  }
+
+  Future<bool?> _chooseOrientation() {
+    var landscape = false;
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 24,
+          ),
+          title: Text('Export PDF'.tr),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Paper size: A4'.tr),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<bool>(
+                initialValue: landscape,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: 'Orientation'.tr),
+                items: [
+                  DropdownMenuItem(value: false, child: Text('Portrait'.tr)),
+                  DropdownMenuItem(value: true, child: Text('Landscape'.tr)),
+                ],
+                onChanged: (value) => update(() => landscape = value ?? false),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text('Cancel'.tr),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, landscape),
+              child: Text('Export'.tr),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportReport(
+    Map<String, dynamic> data, {
+    required bool pdf,
+  }) async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    try {
+      var format = PdfPageFormat.a4;
+      if (pdf) {
+        final landscape = await _chooseOrientation();
+        if (landscape == null || !mounted) return;
+        if (landscape) format = format.landscape;
+      }
+      final report = OrderReportExport(data);
+      final bytes = pdf ? await report.pdf(format: format) : report.excel();
+      final result = await saveOrderReportFile(
+        name: report.filename,
+        bytes: bytes,
+        pdf: pdf,
+      );
+      if (mounted && result != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Report exported: @path'.trParams({'path': result})),
+          ),
+        );
+      }
+    } on MissingPluginException catch (error, stack) {
+      debugPrint('Order report file plugin unavailable: $error\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please fully restart the app to enable file export.'.tr,
+            ),
+          ),
+        );
+      }
+    } catch (error, stack) {
+      debugPrint('Order report export failed: $error\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not export report. Please try again.'.tr),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> _printPreview(Map<String, dynamic> data) async {
+    try {
+      final info = await Printing.info();
+      if (!mounted) return;
+      if (!info.canRaster) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please fully restart the app to enable print preview.'.tr,
+            ),
+          ),
+        );
+        return;
+      }
+    } on MissingPluginException catch (error, stack) {
+      debugPrint('Order report printing plugin unavailable: $error\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please fully restart the app to enable print preview.'.tr,
+            ),
+          ),
+        );
+      }
+      return;
+    } catch (error, stack) {
+      debugPrint('Order report printing unavailable: $error\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not start print preview. Please try again.'.tr,
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    final report = OrderReportExport(data);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: CustomAppBar(title: 'Print preview'),
+          body: PdfPreview(
+            build: (format) => report.pdf(format: format),
+            initialPageFormat: PdfPageFormat.a4,
+            pageFormats: const {'A4': PdfPageFormat.a4},
+            canChangePageFormat: false,
+            canChangeOrientation: true,
+            canDebug: false,
+            allowSharing: false,
+            pdfFileName: '${report.filename}.pdf',
+            onError: (_, error) => Center(
+              child: Text('Could not preview report. Please try again.'.tr),
+            ),
+            onPrintError: (context, error) =>
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Could not print report. Please try again.'.tr,
+                    ),
+                  ),
+                ),
+          ),
+        ),
+      ),
     );
   }
 
