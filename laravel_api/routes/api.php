@@ -25,6 +25,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('reports/top-products', [SalesReportController::class, 'topProducts']);
         // Cashiers need the menu to take orders, so category/product reads stay open
         Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
         Route::apiResource('products', ProductController::class)->only(['index', 'show']);

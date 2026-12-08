@@ -209,43 +209,60 @@ class OrderReportExport {
   );
 
   Uint8List excel() {
+    final symbol = NumberFormat.simpleCurrency(name: currency).currencySymbol;
+    final moneyFormat = NumFormat.custom(formatCode: '"$symbol"#,##0.00');
     final workbook = Excel.createExcel();
     final original = workbook.getDefaultSheet();
-    final overview = workbook['Summary'];
-    workbook.setDefaultSheet('Summary');
-    if (original != null && original != 'Summary') workbook.delete(original);
-    overview.appendRow([TextCellValue('Order Report')]);
-    overview.appendRow([TextCellValue('From'), TextCellValue(from)]);
-    overview.appendRow([TextCellValue('To'), TextCellValue(to)]);
-    overview.appendRow([TextCellValue('Currency'), TextCellValue(currency)]);
-    overview.appendRow([
+    final orders = workbook['Orders'];
+    workbook.setDefaultSheet('Orders');
+    if (original != null && original != 'Orders') workbook.delete(original);
+    orders.appendRow([TextCellValue('ROAST & BREW')]);
+    orders.appendRow([TextCellValue('Order Report')]);
+    orders.appendRow([TextCellValue('Period: $from to $to')]);
+    for (var row = 0; row < 3; row++) {
+      orders.merge(
+        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row),
+        CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row),
+      );
+      orders.setRowHeight(row, row == 1 ? 34 : 26);
+      orders
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .cellStyle = CellStyle(
+        bold: row < 2,
+        fontSize: row == 1 ? 20 : 12,
+        fontColorHex: ExcelColor.fromHexString('FF35180C'),
+        verticalAlign: VerticalAlign.Center,
+      );
+    }
+    orders.appendRow([TextCellValue('')]);
+    orders.appendRow([
       TextCellValue('Total sales'),
       DoubleCellValue(_amount(summary['total_sales'])),
     ]);
-    overview.appendRow([
+    orders.appendRow([
       TextCellValue('Paid orders'),
       IntCellValue(int.tryParse('${summary['paid_order_count']}') ?? 0),
     ]);
-    overview.appendRow([
+    orders.appendRow([
       TextCellValue('Average order value'),
       DoubleCellValue(_amount(summary['average_order_value'])),
     ]);
-    overview.setColumnWidth(0, 26);
-    overview.setColumnWidth(1, 24);
     for (final row in [4, 6]) {
-      overview
+      orders
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .cellStyle = CellStyle(
-        numberFormat: NumFormat.standard_2,
+        numberFormat: moneyFormat,
       );
     }
-
-    final orders = workbook['Orders'];
+    orders.appendRow([TextCellValue('')]);
+    final headerRow = orders.maxRows;
     orders.appendRow([
       TextCellValue('Order number'),
       TextCellValue('Paid at (shop local time)'),
       TextCellValue('Payment method'),
       TextCellValue('Amount'),
+      TextCellValue('Products / variants / quantities'),
+      TextCellValue('Total quantity'),
     ]);
     for (final sale in sales) {
       orders.appendRow([
@@ -253,7 +270,31 @@ class OrderReportExport {
         TextCellValue(paidAt(sale['paid_at'])),
         TextCellValue('${sale['payment_method']}'.replaceAll('_', ' ')),
         DoubleCellValue(_amount(sale['amount_paid'])),
+        TextCellValue(productNames(sale)),
+        IntCellValue(
+          (sale['order_items'] is List
+                  ? (sale['order_items'] as List).whereType<Map>()
+                  : <Map>[])
+              .fold<int>(
+                0,
+                (total, item) =>
+                    total + (int.tryParse('${item['quantity']}') ?? 0),
+              ),
+        ),
       ]);
+      final row = orders.maxRows - 1;
+      final lines = productNames(sale).split('\n').length;
+      orders.setRowHeight(row, 18.0 * lines + 12);
+      for (var column = 0; column < 6; column++) {
+        orders
+            .cell(
+              CellIndex.indexByColumnRow(columnIndex: column, rowIndex: row),
+            )
+            .cellStyle = CellStyle(
+          verticalAlign: VerticalAlign.Top,
+          textWrapping: TextWrapping.WrapText,
+        );
+      }
       orders
           .cell(
             CellIndex.indexByColumnRow(
@@ -262,13 +303,19 @@ class OrderReportExport {
             ),
           )
           .cellStyle = CellStyle(
-        numberFormat: NumFormat.standard_2,
+        numberFormat: moneyFormat,
+        verticalAlign: VerticalAlign.Top,
       );
     }
-    for (var column = 0; column < 4; column++) {
-      orders.setColumnWidth(column, column < 2 ? 28 : 22);
+    for (var column = 0; column < 6; column++) {
+      orders.setColumnWidth(column, column == 4 ? 52 : (column < 2 ? 28 : 22));
       orders
-          .cell(CellIndex.indexByColumnRow(columnIndex: column, rowIndex: 0))
+          .cell(
+            CellIndex.indexByColumnRow(
+              columnIndex: column,
+              rowIndex: headerRow,
+            ),
+          )
           .cellStyle = CellStyle(
         bold: true,
         backgroundColorHex: ExcelColor.fromHexString('FF35180C'),

@@ -29,6 +29,11 @@ class _FakeSalesReportService implements SalesReportService {
   final List<Completer<Map<String, dynamic>>> _pending = [];
 
   @override
+  Future<Map<String, dynamic>> fetchTopProducts() {
+    throw UnsupportedError('The sales report screen only fetches full reports.');
+  }
+
+  @override
   Future<Map<String, dynamic>> fetch({String? from, String? to}) {
     calls.add((from, to));
     final completer = Completer<Map<String, dynamic>>();
@@ -308,7 +313,11 @@ void main() {
     fake.complete(0, _report());
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Export PDF'));
+    expect(find.text('Export PDF'), findsNothing);
+    await tester.tap(find.byIcon(Icons.print_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Export Excel'), findsOneWidget);
+    expect(find.text('Print preview'), findsOneWidget);
     await tester.tap(find.text('Export PDF'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
@@ -346,7 +355,8 @@ void main() {
       await _open(tester, fake);
       fake.complete(0, _report());
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Print preview'));
+      await tester.tap(find.byIcon(Icons.print_outlined));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Print preview'));
       await tester.pumpAndSettle();
       expect(

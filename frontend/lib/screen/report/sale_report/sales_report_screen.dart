@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:frontend/global.dart';
 import 'package:frontend/services/main_service/sales_report_service.dart';
@@ -49,6 +50,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     final future = widget._service.fetch(from: from, to: to);
     setState(() {
       _request = future;
+      _lastData = null;
     });
     future
         .then((data) {
@@ -397,36 +399,10 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: _exporting
-                  ? null
-                  : () => _exportReport(data, pdf: true),
-              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-              label: Text('Export PDF'.tr),
-            ),
-            OutlinedButton.icon(
-              onPressed: _exporting
-                  ? null
-                  : () => _exportReport(data, pdf: false),
-              icon: const Icon(Icons.table_chart_outlined, size: 18),
-              label: Text('Export Excel'.tr),
-            ),
-            OutlinedButton.icon(
-              onPressed: _exporting ? null : () => _printPreview(data),
-              icon: const Icon(Icons.print_outlined, size: 18),
-              label: Text('Print preview'.tr),
-            ),
-          ],
-        ),
         if (_exporting) ...[
           const SizedBox(height: 8),
           const LinearProgressIndicator(),
         ],
-        const SizedBox(height: 16),
         buildKpiSection(summary, currency),
         const SizedBox(height: 16),
         if (sales.isEmpty)
@@ -502,9 +478,15 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         pdf: pdf,
       );
       if (mounted && result != null) {
+        final message = !kIsWeb && defaultTargetPlatform == TargetPlatform.windows
+            ? 'Report saved to Downloads'.tr
+            : 'Report exported successfully'.tr;
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Report exported: @path'.trParams({'path': result})),
+            content: Text(message),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -610,8 +592,55 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
       appBar: CustomAppBar(
         title: 'Order Report',
         centerTitle: false,
-        showRefresh: _canView,
-        onRefresh: _refresh,
+        actions: [
+          if (_canView) ...[
+            PopupMenuButton<String>(
+              tooltip: 'Print preview'.tr,
+              icon: const Icon(Icons.print_outlined),
+              enabled: _lastData != null && !_exporting,
+              onSelected: (action) {
+                final data = _lastData;
+                if (data == null || _exporting) return;
+                if (action == 'preview') {
+                  _printPreview(data);
+                } else {
+                  _exportReport(data, pdf: action == 'pdf');
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'pdf',
+                  child: ListTile(
+                    leading: const Icon(Icons.picture_as_pdf_outlined),
+                    title: Text('Export PDF'.tr),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'excel',
+                  child: ListTile(
+                    leading: const Icon(Icons.table_chart_outlined),
+                    title: Text('Export Excel'.tr),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'preview',
+                  child: ListTile(
+                    leading: const Icon(Icons.print_outlined),
+                    title: Text('Print preview'.tr),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
+            IconButton(
+              tooltip: 'Refresh'.tr,
+              icon: const Icon(Icons.refresh),
+              onPressed: _refresh,
+            ),
+          ],
+        ],
       ),
       body: SafeArea(
         child: !_canView

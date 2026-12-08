@@ -18,6 +18,36 @@ class SalesReportApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_top_products_are_available_to_every_role_without_full_report_data(): void
+    {
+        $this->freezeTime();
+        $this->getJson('/api/v1/reports/top-products')->assertUnauthorized();
+        $shop = $this->authenticate();
+        for ($index = 1; $index <= 6; $index++) {
+            $variant = $this->createVariant($shop, '2.50', "Product {$index}", 'Hot');
+            $this->payFor([$this->line($variant, $index)]);
+        }
+
+        foreach (UserRole::cases() as $role) {
+            Sanctum::actingAs($this->userWithRole($shop, $role));
+            $this->getJson('/api/v1/reports/top-products')
+                ->assertOk()
+                ->assertJsonCount(5, 'data.best_sellers')
+                ->assertJsonPath('data.best_sellers.0.product_name', 'Product 6')
+                ->assertJsonPath('data.best_sellers.0.quantity', 6)
+                ->assertJsonPath('data.currency', 'USD')
+                ->assertJsonMissingPath('data.sales')
+                ->assertJsonMissingPath('data.summary');
+        }
+
+        $otherShop = $this->createShop('OTHER');
+        Sanctum::actingAs($this->userWithRole($otherShop, UserRole::Cashier));
+        $this->getJson('/api/v1/reports/top-products')
+            ->assertOk()
+            ->assertJsonCount(0, 'data.best_sellers');
+        $this->getJson('/api/v1/reports/sales')->assertForbidden();
+    }
+
     public function test_report_reconciles_with_checkout(): void
     {
         $this->travelTo('2026-11-29 09:00:00');

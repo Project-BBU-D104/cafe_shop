@@ -15,6 +15,23 @@ class SalesReportController extends Controller
 {
     public function __invoke(SalesReportRequest $request): JsonResponse
     {
+        return response()->json(['data' => $this->reportData($request)]);
+    }
+
+    public function topProducts(SalesReportRequest $request): JsonResponse
+    {
+        $data = $this->reportData($request);
+
+        return response()->json(['data' => [
+            'from' => $data['from'],
+            'to' => $data['to'],
+            'currency' => $data['currency'],
+            'best_sellers' => array_slice($data['best_sellers'], 0, 5),
+        ]]);
+    }
+
+    private function reportData(SalesReportRequest $request): array
+    {
         $shop = $request->user()->shop;
         $timezone = $shop?->timezone ?? config('app.timezone');
 
@@ -60,7 +77,7 @@ class SalesReportController extends Controller
 
         $count = $orders->count();
 
-        return response()->json(['data' => [
+        return [
             'from' => $from,
             'to' => $to,
             'currency' => $shop?->currency ?? 'USD',
@@ -83,6 +100,6 @@ class SalesReportController extends Controller
                 'payment_method' => $order->payment_method->value,
                 'amount_paid' => (string) $order->total_amount,
             ])->values(),
-        ]]);
+        ];
     }
 }

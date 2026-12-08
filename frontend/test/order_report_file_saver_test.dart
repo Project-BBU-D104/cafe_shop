@@ -94,10 +94,10 @@ void main() {
       expect(first, endsWith('.xlsx'));
       final workbook = Excel.decodeBytes(await File(first!).readAsBytes());
       expect(
-        workbook['Orders'].rows[1][0]!.value,
+        workbook['Orders'].rows[9][0]!.value,
         TextCellValue('O-20261208-001'),
       );
-      expect(workbook['Orders'].rows[1][3]!.value, DoubleCellValue(21.5));
+      expect(workbook['Orders'].rows[9][3]!.value, DoubleCellValue(21.5));
     },
   );
 

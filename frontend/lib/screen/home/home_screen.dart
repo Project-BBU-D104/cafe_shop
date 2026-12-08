@@ -46,11 +46,12 @@ class HomeScreen extends StatelessWidget {
                       selectedIcon: const Icon(Icons.shopping_cart),
                       label: Text('Order'.tr),
                     ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.receipt_outlined),
-                      selectedIcon: const Icon(Icons.receipt),
-                      label: Text('Report'.tr),
-                    ),
+                    if (controller.canViewReports)
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.receipt_outlined),
+                        selectedIcon: const Icon(Icons.receipt),
+                        label: Text('Report'.tr),
+                      ),
                     NavigationRailDestination(
                       icon: const Icon(Icons.person_2_outlined),
                       selectedIcon: const Icon(Icons.person_2),
@@ -111,11 +112,12 @@ class HomeScreen extends StatelessWidget {
                     selectedIcon: const Icon(Icons.shopping_cart),
                     label: 'Order'.tr,
                   ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.receipt_outlined),
-                    selectedIcon: const Icon(Icons.receipt),
-                    label: 'Report'.tr,
-                  ),
+                  if (controller.canViewReports)
+                    NavigationDestination(
+                      icon: const Icon(Icons.receipt_outlined),
+                      selectedIcon: const Icon(Icons.receipt),
+                      label: 'Report'.tr,
+                    ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_2_outlined),
                     selectedIcon: const Icon(Icons.person_2),

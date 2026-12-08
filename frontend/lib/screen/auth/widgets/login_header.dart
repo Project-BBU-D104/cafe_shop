@@ -28,7 +28,7 @@ class LoginHeader extends StatelessWidget {
         Text(
           "Roast & Brew",
           style: TextStyle(
-            fontSize: 18,
+            fontSize: 24,
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -40,7 +40,7 @@ class LoginHeader extends StatelessWidget {
         Text(
           "Sign in to POS",
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 14,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

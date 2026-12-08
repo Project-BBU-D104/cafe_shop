@@ -13,31 +13,31 @@ class EmailField extends StatelessWidget {
         Text(
           "Email Address",
           style: TextStyle(
-            fontSize: 8,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
 
-        const SizedBox(height: 5),
+        const SizedBox(height: 8),
 
         TextField(
           controller: controller,
           keyboardType: TextInputType.emailAddress,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 16,
             color: Theme.of(context).colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: "cashier@roastbrew.com",
             hintStyle: TextStyle(
-              fontSize: 11,
+              fontSize: 16,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
 
             prefixIcon: Icon(
               Icons.alternate_email,
-              size: 15,
+              size: 20,
               color: Theme.of(context).colorScheme.primary,
             ),
 
@@ -45,7 +45,7 @@ class EmailField extends StatelessWidget {
             fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
 
             contentPadding: const EdgeInsets.symmetric(
-              vertical: 0,
+              vertical: 14,
               horizontal: 10,
             ),
 

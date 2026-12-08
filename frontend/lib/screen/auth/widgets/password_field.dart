@@ -24,7 +24,7 @@ class _PasswordFieldState extends State<PasswordField> {
             Text(
               "Security Passcode",
               style: TextStyle(
-                fontSize: 8,
+                fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -37,7 +37,7 @@ class _PasswordFieldState extends State<PasswordField> {
               child: Text(
                 "Forgot?",
                 style: TextStyle(
-                  fontSize: 8,
+                  fontSize: 14,
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -46,28 +46,28 @@ class _PasswordFieldState extends State<PasswordField> {
           ],
         ),
 
-        const SizedBox(height: 5),
+        const SizedBox(height: 8),
 
         // Password
         TextField(
           controller: widget.controller,
           obscureText: obscurePassword,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 16,
             color: Theme.of(context).colorScheme.onSurface,
             letterSpacing: 2,
           ),
           decoration: InputDecoration(
             hintText: "Password",
             hintStyle: TextStyle(
-              fontSize: 10,
+              fontSize: 16,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 0,
             ),
 
             prefixIcon: Icon(
               Icons.lock_outline,
-              size: 15,
+              size: 20,
               color: Theme.of(context).colorScheme.primary,
             ),
 
@@ -81,7 +81,7 @@ class _PasswordFieldState extends State<PasswordField> {
                 obscurePassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                size: 15,
+                size: 20,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
@@ -90,7 +90,7 @@ class _PasswordFieldState extends State<PasswordField> {
             fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
 
             contentPadding: const EdgeInsets.symmetric(
-              vertical: 0,
+              vertical: 14,
               horizontal: 10,
             ),
 

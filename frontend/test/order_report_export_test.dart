@@ -18,6 +18,7 @@ Map<String, dynamic> reportData({int rows = 1}) => {
     rows,
     (index) => {
       'order_number': 'O-20261208-${(index + 1).toString().padLeft(3, '0')}',
+      'order_id': index + 1,
       'paid_at': '2026-12-08T16:47:00+07:00',
       'payment_method': 'cash',
       'amount_paid': '9.75',
@@ -70,18 +71,33 @@ void main() {
     () {
       final export = OrderReportExport(reportData());
       final workbook = Excel.decodeBytes(export.excel());
-      expect(workbook.tables.keys, containsAll(['Summary', 'Orders']));
-      expect(workbook.getDefaultSheet(), 'Summary');
-      final summary = workbook['Summary'].rows;
-      expect(summary[1][1]!.value, TextCellValue('2026-12-01'));
-      expect(summary[2][1]!.value, TextCellValue('2026-12-08'));
+      expect(workbook.tables.keys, equals(['Orders']));
+      expect(workbook.getDefaultSheet(), 'Orders');
+      final summary = workbook['Orders'].rows;
+      expect(summary[0][0]!.value, TextCellValue('ROAST & BREW'));
+      expect(summary[1][0]!.value, TextCellValue('Order Report'));
+      expect(
+        summary[2][0]!.value,
+        TextCellValue('Period: 2026-12-01 to 2026-12-08'),
+      );
       expect(summary[4][1]!.value, DoubleCellValue(21.50));
       expect(summary[5][1]!.value, IntCellValue(1));
-      final orders = workbook['Orders'].rows;
+      final orders = workbook['Orders'].rows.skip(8).toList();
       expect(orders[0][3]!.value, TextCellValue('Amount'));
       expect(orders[1][0]!.value, TextCellValue('O-20261208-001'));
       expect(orders[1][1]!.value, TextCellValue('2026-12-08 16:47'));
       expect(orders[1][3]!.value, DoubleCellValue(9.75));
+      expect(
+        orders[1][4]!.value,
+        TextCellValue('Latte (Hot) x2\nButter Croissant (Regular) x1'),
+      );
+      expect(orders[1][5]!.value, IntCellValue(3));
+      expect(workbook['Orders'].maxColumns, 6);
+      expect(
+        orders[0].map((cell) => cell?.value),
+        isNot(contains(TextCellValue('Order ID'))),
+      );
+      expect(orders[1][3]!.cellStyle!.numberFormat.formatCode, r'"$"#,##0.00');
       expect(export.filename, 'order-report_2026-12-01_2026-12-08');
     },
   );
@@ -111,6 +127,6 @@ void main() {
     final export = OrderReportExport(reportData(rows: 0));
     expect((await export.pdf()).isNotEmpty, isTrue);
     final workbook = Excel.decodeBytes(export.excel());
-    expect(workbook['Orders'].maxRows, 1);
+    expect(workbook['Orders'].maxRows, 9);
   });
 }

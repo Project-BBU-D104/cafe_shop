@@ -12,7 +12,7 @@ class SignInButton extends StatelessWidget {
     return Obx(
       () => SizedBox(
         width: double.infinity,
-        height: 30,
+        height: 48,
         child: ElevatedButton(
           onPressed: loginCtr.isLoading.value ? null : loginCtr.login,
 
@@ -40,7 +40,7 @@ class SignInButton extends StatelessWidget {
                 )
               : const Text(
                   "Sign In",
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
         ),
       ),

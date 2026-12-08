@@ -5,6 +5,11 @@ class SalesReportService {
 
   static const String endpoint = 'reports/sales';
 
+  Future<Map<String, dynamic>> fetchTopProducts() async {
+    final result = await _api.get('reports/top-products');
+    return Map<String, dynamic>.from(result['data'] as Map);
+  }
+
   /// GET reports/sales — no dates means Today in the shop's timezone;
   /// a custom range sends both shop-local YYYY-MM-DD dates.
   /// shortcut: the query rides in the path because ApiService has no query

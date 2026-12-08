@@ -8,31 +8,36 @@ import 'package:frontend/screen/profile/profile_screen.dart';
 import 'package:frontend/screen/report/report_screen.dart';
 import 'package:get/get.dart';
 
-class HomeController extends GetxController{
-
+class HomeController extends GetxController {
   RxInt selectedIndex = 0.obs;
   final PageController pageController = PageController();
 
+  bool get canViewReports {
+    final user = storage.lastUserLoginRead['user'];
+    return user is Map && const ['owner', 'manager'].contains(user['role']);
+  }
+
   final Rxn<Map<String, dynamic>> welcomePage = Rxn<Map<String, dynamic>>();
- 
 
   @override
   void onInit() {
     super.onInit();
-    
+
     onWelcome();
   }
 
-  final RxList<Map<String, dynamic>> recentPurchaseList = <Map<String, dynamic>>[].obs;
-  final RxList<Map<String, dynamic>> recentSaleList = <Map<String, dynamic>>[].obs;
-  
+  final RxList<Map<String, dynamic>> recentPurchaseList =
+      <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> recentSaleList =
+      <Map<String, dynamic>>[].obs;
+
   void onWelcome() {
     final welcome = storage.lastUserLoginRead;
 
     if (welcome.isEmpty) return;
 
     welcomePage.value = welcome["user"] as Map<String, dynamic>?;
-}
+  }
 
   void onTabChanged(int index) {
     // Leave whatever page is open inside the nested navigator before switching.
@@ -40,9 +45,7 @@ class HomeController extends GetxController{
 
     if (index != selectedIndex.value) {
       selectedIndex.value = index;
-      pageController.jumpToPage(
-        index,
-      );
+      pageController.jumpToPage(index);
     }
   }
 
@@ -60,21 +63,24 @@ class HomeController extends GetxController{
     HomeContent(),
     ManageScreen(),
     OrderScreen(),
-    ReportScreen(),
+    if (canViewReports) ReportScreen(),
     ProfileScreen(),
   ];
 
   // quick action
-  void gotoCategory(){
+  void gotoCategory() {
     Get.toNamed(AppRoutes.category, id: 1);
   }
-  void gotoProduct(){
+
+  void gotoProduct() {
     Get.toNamed(AppRoutes.product, id: 1);
   }
-  void gotoInventoryMovement(){
+
+  void gotoInventoryMovement() {
     Get.toNamed(AppRoutes.inventoryMovements, id: 1);
   }
-  void gotoTableNumber(){
+
+  void gotoTableNumber() {
     Get.toNamed(AppRoutes.tableNumber, id: 1);
   }
 }

@@ -242,6 +242,14 @@ POST  /api/v1/orders/1/pay                                {"method":"cash"}
 
 ### Sales report
 
+`GET /api/v1/reports/top-products` is available to every authenticated role.
+It returns `data.from`, `data.to`, `data.currency`, and up to five entries in
+`data.best_sellers` (product name, variant name, quantity, item subtotal), sorted
+by quantity sold. Dates default to today in the user's shop timezone; optional
+`from` and `to` follow the sales report date validation. Results are scoped to
+the user's shop and include only paid, non-cancelled orders. Full order details
+and report summary are excluded.
+
 | Method | Full URL | Access |
 |---|---|---|
 | GET | `http://127.0.0.1:8000/api/v1/reports/sales` | owner, admin, manager |

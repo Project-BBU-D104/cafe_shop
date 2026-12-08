@@ -19,11 +19,14 @@ class ApiStatus extends StatelessWidget {
 
         const SizedBox(width: 5),
 
-        Text(
-          "Laravel API Connected  ·  v1.2",
-          style: TextStyle(
-            fontSize: 8,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+        Flexible(
+          child: Text(
+            "Laravel API Connected  ·  v1.2",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],

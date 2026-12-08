@@ -16,11 +16,11 @@ class LoginForm extends StatelessWidget {
       children: [
         EmailField(controller: loginCtr.emailController),
 
-        const SizedBox(height: 11),
+        const SizedBox(height: 18),
 
         PasswordField(controller: loginCtr.passwordController),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 20),
 
         SignInButton(loginCtr: loginCtr),
       ],

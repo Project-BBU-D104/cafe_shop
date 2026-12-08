@@ -1,3 +1,4 @@
+import 'package:frontend/controllers/home_controller.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/locator.dart';
@@ -9,11 +10,11 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 class _FakeStorageService implements IStorageService {
+  String role = 'admin';
   @override
-  Map<String, dynamic> get lastUserLoginRead =>
-      const {
-        'user': {'role': 'admin'},
-      };
+  Map<String, dynamic> get lastUserLoginRead => {
+    'user': {'role': role},
+  };
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -54,6 +55,38 @@ void main() {
     Get.reset();
   });
 
+  for (final role in ['owner', 'manager', 'admin', 'cashier', '']) {
+    test('Report tab permission for $role', () {
+      final fake = locator<IStorageService>() as _FakeStorageService;
+      fake.role = role;
+      addTearDown(() => fake.role = 'admin');
+      final controller = HomeController();
+      expect(controller.canViewReports, ['owner', 'manager'].contains(role));
+      controller.pageController.dispose();
+    });
+  }
+
+  testWidgets('hidden Report tab keeps Profile navigation working', (
+    tester,
+  ) async {
+    await _pumpHome(tester);
+    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    expect(rail.destinations.length, 4);
+    expect(find.text('Report'), findsNothing);
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    // Profile uses the same remote placeholder avatar as the welcome card.
+    tester.takeException();
+    expect(Get.find<HomeController>().selectedIndex.value, 3);
+    expect(
+      tester
+          .widget<PageView>(find.byType(PageView))
+          .childrenDelegate
+          .estimatedChildCount,
+      4,
+    );
+  });
+
   testWidgets('navigation rail stays visible on pushed pages', (tester) async {
     await _pumpHome(tester);
 
@@ -72,8 +105,9 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
   });
 
-  testWidgets('route arguments reach pages pushed into the nested navigator',
-      (tester) async {
+  testWidgets('route arguments reach pages pushed into the nested navigator', (
+    tester,
+  ) async {
     await _pumpHome(tester);
 
     Get.toNamed(AppRoutes.tableNumber, arguments: {'id': 7}, id: 1);
@@ -82,8 +116,9 @@ void main() {
     expect(Get.arguments, {'id': 7});
   });
 
-  testWidgets('system back pops the page inside the nested navigator',
-      (tester) async {
+  testWidgets('system back pops the page inside the nested navigator', (
+    tester,
+  ) async {
     await _pumpHome(tester);
 
     Get.toNamed(AppRoutes.tableNumber, id: 1);
@@ -97,8 +132,9 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
   });
 
-  testWidgets('a sheet opened from a pushed page closes on Get.back',
-      (tester) async {
+  testWidgets('a sheet opened from a pushed page closes on Get.back', (
+    tester,
+  ) async {
     await _pumpHome(tester);
 
     Get.toNamed(AppRoutes.tableNumber, id: 1);
@@ -117,17 +153,21 @@ void main() {
     expect(find.text('SHEET'), findsNothing);
   });
 
-  testWidgets('a page pushed into the nested navigator keeps its binding',
-      (tester) async {
-    await _pumpHome(tester, extraPages: [
-      GetPage(
-        name: '/bound',
-        page: () => const Scaffold(body: Text('BOUND')),
-        binding: BindingsBuilder(() {
-          Get.put(_BoundController());
-        }),
-      ),
-    ]);
+  testWidgets('a page pushed into the nested navigator keeps its binding', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      extraPages: [
+        GetPage(
+          name: '/bound',
+          page: () => const Scaffold(body: Text('BOUND')),
+          binding: BindingsBuilder(() {
+            Get.put(_BoundController());
+          }),
+        ),
+      ],
+    );
 
     Get.toNamed('/bound', id: 1);
     await tester.pumpAndSettle();
