@@ -34,6 +34,16 @@ Map<String, dynamic> reportData({int rows = 1}) => {
 };
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('PDF embeds a Unicode font for Khmer product names', () async {
+    final data = reportData();
+    ((data['sales'] as List).first['order_items'] as List)
+            .first['product_name'] =
+        'កាហ្វេ';
+    final bytes = await OrderReportExport(data).pdf();
+    expect(latin1.decode(bytes), contains('/FontFile2'));
+  });
   test(
     'PDF product column includes every ordered product, variant and quantity',
     () {

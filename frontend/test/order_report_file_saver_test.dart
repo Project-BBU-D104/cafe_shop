@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:excel/excel.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/utils/order_report_export.dart';
 import 'package:frontend/utils/order_report_file_saver.dart';
@@ -97,6 +98,27 @@ void main() {
         TextCellValue('O-20261208-001'),
       );
       expect(workbook['Orders'].rows[1][3]!.value, DoubleCellValue(21.5));
+    },
+  );
+
+  test(
+    'Windows bypasses the native save dialog for both export formats',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      messenger.setMockMethodCallHandler(channel, (_) async {
+        fail('Windows must not invoke the crashing native save dialog');
+      });
+      for (final pdf in [true, false]) {
+        final bytes = pdf ? await report.pdf() : report.excel();
+        final path = await saveOrderReportFile(
+          name: report.filename,
+          bytes: bytes,
+          pdf: pdf,
+        );
+        expect(path, startsWith(temporary.path));
+        expect(await File(path!).readAsBytes(), bytes);
+      }
     },
   );
 

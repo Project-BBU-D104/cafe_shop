@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -50,12 +51,14 @@ class OrderReportExport {
   String _money(dynamic value) => NumberFormat.currency(
     locale: 'en_US',
     name: currency,
-    // Built-in PDF fonts support these symbols; other currencies retain their code.
     symbol:
         const {'USD': r'$', 'EUR': '€', 'GBP': '£'}[currency] ?? '$currency ',
   ).format(_amount(value));
 
   Future<Uint8List> pdf({PdfPageFormat format = PdfPageFormat.a4}) async {
+    final font = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/NotoSansKhmer-Variable.ttf'),
+    );
     final document = pw.Document(title: 'Order Report', author: 'Roast & Brew');
     const brown = PdfColor.fromInt(0xFF35180C);
     const cream = PdfColor.fromInt(0xFFFFF0EB);
@@ -64,10 +67,7 @@ class OrderReportExport {
         pageFormat: format,
         margin: const pw.EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         maxPages: 10000,
-        theme: pw.ThemeData.withFont(
-          base: pw.Font.helvetica(),
-          bold: pw.Font.helveticaBold(),
-        ),
+        theme: pw.ThemeData.withFont(base: font, bold: font),
         header: (_) => pw.Container(
           padding: const pw.EdgeInsets.only(bottom: 8),
           decoration: const pw.BoxDecoration(

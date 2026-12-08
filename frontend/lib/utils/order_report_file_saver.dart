@@ -1,8 +1,9 @@
 import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Uses the save dialog when available, or Downloads on desktop builds that
-/// have not yet loaded the native save-dialog plugin after a hot reload.
+/// Saves to Downloads on Windows to avoid file_saver 0.4.0's native dialog
+/// crash. Other platforms use the save dialog when available.
 Future<String?> saveOrderReportFile({
   required String name,
   required Uint8List bytes,
@@ -11,6 +12,14 @@ Future<String?> saveOrderReportFile({
   final saver = FileSaver.instance;
   final extension = pdf ? 'pdf' : 'xlsx';
   final mimeType = pdf ? MimeType.pdf : MimeType.microsoftExcel;
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+    return saver.saveFile(
+      name: '${name}_${DateTime.now().microsecondsSinceEpoch}',
+      bytes: bytes,
+      fileExtension: extension,
+      mimeType: mimeType,
+    );
+  }
   try {
     return await saver.saveAs(
       name: name,
