@@ -148,7 +148,7 @@ class OrderReportExport {
                 'Product name',
                 'Paid at (shop time)',
                 'Payment',
-                'Amount ($currency)',
+                'Amount',
               ],
               data: sales
                   .map(
@@ -176,7 +176,8 @@ class OrderReportExport {
               oddRowDecoration: const pw.BoxDecoration(
                 color: PdfColors.grey100,
               ),
-              cellAlignments: {4: pw.Alignment.centerRight},
+              headerAlignment: pw.Alignment.centerLeft,
+              cellAlignments: {4: pw.Alignment.topRight},
               headerAlignments: {4: pw.Alignment.centerRight},
               columnWidths: {
                 0: const pw.FlexColumnWidth(1.8),
@@ -244,7 +245,7 @@ class OrderReportExport {
       TextCellValue('Order number'),
       TextCellValue('Paid at (shop local time)'),
       TextCellValue('Payment method'),
-      TextCellValue('Amount ($currency)'),
+      TextCellValue('Amount'),
     ]);
     for (final sale in sales) {
       orders.appendRow([

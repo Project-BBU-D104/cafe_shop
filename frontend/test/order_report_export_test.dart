@@ -78,6 +78,7 @@ void main() {
       expect(summary[4][1]!.value, DoubleCellValue(21.50));
       expect(summary[5][1]!.value, IntCellValue(1));
       final orders = workbook['Orders'].rows;
+      expect(orders[0][3]!.value, TextCellValue('Amount'));
       expect(orders[1][0]!.value, TextCellValue('O-20261208-001'));
       expect(orders[1][1]!.value, TextCellValue('2026-12-08 16:47'));
       expect(orders[1][3]!.value, DoubleCellValue(9.75));
