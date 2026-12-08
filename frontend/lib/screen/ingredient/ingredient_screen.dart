@@ -23,18 +23,21 @@ class IngredientScreen extends StatelessWidget {
       ),
       body: RefreshIndicator(
         onRefresh: ingCtr.onGetIngredients,
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              children: [
-                if (canManage)
-                  SearchWidget(
-                    title: 'Search Ingredient',
-                  ),
-                const SizedBox(height: 12),
-                Obx(() {
+          slivers: [
+            if (canManage)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                sliver: SliverToBoxAdapter(
+                  child: SearchWidget(title: 'Search Ingredient'),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 70),
+              sliver: SliverFillRemaining(
+                hasScrollBody: false,
+                child: Obx(() {
                   if (!canManage) {
                     return Padding(
                       padding: const EdgeInsets.all(32),
@@ -54,9 +57,7 @@ class IngredientScreen extends StatelessWidget {
                       ingCtr.ingredientsList.isEmpty) {
                     return const Padding(
                       padding: EdgeInsets.all(32),
-                      child: Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      child: Center(child: CircularProgressIndicator()),
                     );
                   }
 
@@ -66,25 +67,31 @@ class IngredientScreen extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'No ingredients found',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
-                          ),
+                          style: TextStyle(fontSize: 16, color: Colors.grey),
                         ),
                       ),
                     );
                   }
 
                   if (ingCtr.searchIngredientList.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(
-                        child: Text(
-                          'Search not found',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
-                          ),
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 64,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Search not found'.tr,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -96,22 +103,27 @@ class IngredientScreen extends StatelessWidget {
                         ingredient: ingredient,
                         onEdit: canManage
                             ? () {
-                                ingCtr.onEditIngredient(context, ingredient['id']);
+                                ingCtr.onEditIngredient(
+                                  context,
+                                  ingredient['id'],
+                                );
                               }
                             : null,
                         onDelete: canManage
                             ? () {
-                                ingCtr.onDeleteIngredient(ingredient['id'], context);
+                                ingCtr.onDeleteIngredient(
+                                  ingredient['id'],
+                                  context,
+                                );
                               }
                             : null,
                       );
                     }).toList(),
                   );
                 }),
-                const SizedBox(height: 70),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
       floatingActionButton: canManage

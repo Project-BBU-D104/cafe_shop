@@ -50,13 +50,9 @@ class UserScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _PageHeader(
-                      isCompact: isCompact,
-                      canManage: canManage,
-                      onAdd: () => ctr.onAddStaff(context),
-                    ),
-                    const SizedBox(height: 16),
                     if (canManage) ...[
+                      _AddUserButton(onAdd: () => ctr.onAddStaff(context)),
+                      const SizedBox(height: 16),
                       _SearchAndFilters(
                         width: constraints.maxWidth,
                         textScale: textScale,
@@ -122,77 +118,24 @@ class UserScreen extends StatelessWidget {
   }
 }
 
-class _PageHeader extends StatelessWidget {
-  const _PageHeader({
-    required this.isCompact,
-    required this.canManage,
-    required this.onAdd,
-  });
+class _AddUserButton extends StatelessWidget {
+  const _AddUserButton({required this.onAdd});
 
-  final bool isCompact;
-  final bool canManage;
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final title = Text(
-      'User Management',
-      style: theme.textTheme.headlineSmall?.copyWith(
-        color: _mainText,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+    return ElevatedButton.icon(
+      onPressed: onAdd,
+      icon: const Icon(Icons.person_add_alt_1_outlined, size: 19),
+      label: const Text('Add User'),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _coffeeBrown,
+        foregroundColor: _surfaceWhite,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
       ),
-    );
-    final subtitle = Text(
-      'Manage your café team and account access.',
-      style: theme.textTheme.bodyMedium?.copyWith(color: _secondaryText),
-    );
-    final addButton = canManage
-        ? ElevatedButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.person_add_alt_1_outlined, size: 19),
-            label: const Text('Add User'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _coffeeBrown,
-              foregroundColor: _surfaceWhite,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
-              ),
-            ),
-          )
-        : null;
-
-    if (isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          title,
-          const SizedBox(height: 6),
-          subtitle,
-          if (addButton != null) ...[
-            const SizedBox(height: 12),
-            Align(alignment: Alignment.centerLeft, child: addButton),
-          ],
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [title, const SizedBox(height: 6), subtitle],
-          ),
-        ),
-        if (addButton != null) ...[
-          const SizedBox(width: 20),
-          addButton,
-        ],
-      ],
     );
   }
 }

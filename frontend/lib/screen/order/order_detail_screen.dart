@@ -33,8 +33,9 @@ class OrderDetailScreen extends StatelessWidget {
     return 0;
   }
 
-  final OrderDetailController ctr =
-      Get.put(OrderDetailController(_resolveOrderId()));
+  final OrderDetailController ctr = Get.put(
+    OrderDetailController(_resolveOrderId()),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -78,44 +79,104 @@ class OrderDetailScreen extends StatelessWidget {
           );
         }
 
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _Header(order: order),
-            const SizedBox(height: 16),
-            _SectionTitle(text: 'Items'.tr),
-            ...(order['items'] is List
-                ? (order['items'] as List).map(
-                    (item) => _ItemRow(
-                        item: Map<String, dynamic>.from(item as Map)))
-                : const <Widget>[]),
-            const SizedBox(height: 16),
-            _SectionTitle(text: 'Totals'.tr),
-            _TotalRow(label: 'Subtotal'.tr, value: order['subtotal']),
-            _TotalRow(label: 'Discount'.tr, value: order['discount_amount']),
-            _TotalRow(label: 'Tax'.tr, value: order['tax_amount']),
-            _TotalRow(
-              label: 'Total'.tr,
-              value: order['total_amount'],
-              bold: true,
-            ),
-            if ((order['notes'] ?? '').toString().isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _SectionTitle(text: 'Notes'.tr),
-              Text((order['notes'] ?? '').toString()),
-            ],
-            if (order['payment_status'] == 'paid') ...[
-              const SizedBox(height: 16),
-              _SectionTitle(text: 'Payment'.tr),
-              Text(
-                '${_paymentMethods[(order['payment_method'] ?? '').toString()] ?? order['payment_method']}'
-                '${order['paid_at'] != null ? ' — ${DateFormatter.formatDateTime(DateTime.tryParse(order['paid_at'].toString())?.toLocal())}' : ''}',
+        return RefreshIndicator(
+          onRefresh: ctr.loadDetail,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+            children: [
+              _Header(order: order),
+              const SizedBox(height: 20),
+              _DetailCard(
+                children: [
+                  _SectionTitle(text: 'Items'.tr),
+                  ...(order['items'] is List
+                      ? (order['items'] as List).map(
+                          (item) => _ItemRow(
+                            item: Map<String, dynamic>.from(item as Map),
+                          ),
+                        )
+                      : const <Widget>[]),
+                ],
               ),
+              const SizedBox(height: 16),
+              _DetailCard(
+                children: [
+                  _SectionTitle(text: 'Order summary'.tr),
+                  _TotalRow(label: 'Subtotal'.tr, value: order['subtotal']),
+                  _TotalRow(
+                    label: 'Discount'.tr,
+                    value: order['discount_amount'],
+                  ),
+                  _TotalRow(label: 'Tax'.tr, value: order['tax_amount']),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(height: 1),
+                  ),
+                  _TotalRow(
+                    label: 'Total'.tr,
+                    value: order['total_amount'],
+                    bold: true,
+                  ),
+                ],
+              ),
+              if (order['payment_status'] == 'paid') ...[
+                const SizedBox(height: 16),
+                _DetailCard(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.verified_outlined,
+                          color: Color(0xFF32734B),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Payment received'.tr,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      (_paymentMethods[order['payment_method']] ??
+                              order['payment_method'] ??
+                              'Other')
+                          .toString()
+                          .tr,
+                    ),
+                    if (order['paid_at'] != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        DateFormatter.formatDateTime(
+                          DateTime.tryParse(
+                            order['paid_at'].toString(),
+                          )?.toLocal(),
+                        ),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+              if ((order['notes'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _DetailCard(
+                  children: [
+                    _SectionTitle(text: 'Notes'.tr),
+                    Text(order['notes'].toString()),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 20),
+              _Actions(ctr: ctr, paymentMethods: _paymentMethods),
             ],
-            const SizedBox(height: 24),
-            _Actions(ctr: ctr, paymentMethods: _paymentMethods),
-            const SizedBox(height: 24),
-          ],
+          ),
         );
       }),
     );
@@ -136,85 +197,195 @@ class _Header extends StatelessWidget {
       DateTime.tryParse((order['created_at'] ?? '').toString())?.toLocal(),
     );
 
-    return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return _DetailCard(
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    (order['order_number'] ?? '#${order['id']}').toString(),
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: tint.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    status.replaceAll('_', ' ').tr,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600, color: tint.shade700),
-                  ),
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.receipt_long_outlined,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              '${(order['type'] ?? '').toString().replaceAll('_', ' ').tr} · $date · '
-              '${paid ? 'paid'.tr : 'unpaid'.tr}',
-              style: TextStyle(color: Colors.grey.shade600),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Order details'.tr,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 16),
+        Text(
+          'Order number'.tr,
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        SelectableText(
+          (order['order_number'] ?? '#${order['id']}').toString(),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _StatusBadge(
+              label: status.replaceAll('_', ' ').tr,
+              color: tint.shade700,
+              background: tint.shade50,
+            ),
+            _StatusBadge(
+              label: paid ? 'Paid'.tr : 'Unpaid'.tr,
+              color: paid ? const Color(0xFF32734B) : Colors.orange.shade800,
+              background: paid
+                  ? const Color(0xFFEAF5ED)
+                  : Colors.orange.shade50,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Divider(height: 1),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(
+              (order['type'] ?? '').toString().replaceAll('_', ' ').tr,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            )),
+            const SizedBox(width: 12),
+            Expanded(child: Text(
+              date,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            )),
+          ],
+        ),
+      ],
     );
   }
 }
 
+class _DetailCard extends StatelessWidget {
+  const _DetailCard({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(
+        color: Theme.of(
+          context,
+        ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+      ),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    ),
+  );
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({
+    required this.label,
+    required this.color,
+    required this.background,
+  });
+  final String label;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
 class _ItemRow extends StatelessWidget {
   const _ItemRow({required this.item});
-
   final Map<String, dynamic> item;
 
   @override
   Widget build(BuildContext context) {
-    final String variant = (item['variant_name'] ?? '').toString();
-
+    final variant = (item['variant_name'] ?? '').toString();
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Theme.of(
+                context,
+              ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.local_cafe_outlined, size: 20),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text((item['product_name'] ?? '').toString()),
+                Text(
+                  (item['product_name'] ?? '').toString(),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 if (variant.isNotEmpty)
                   Text(
                     variant,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
+                const SizedBox(height: 6),
+                Text(
+                  '${item['quantity']} \u00d7 ${_money(item['unit_price'])}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _money(item['line_total']),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
               ],
-            ),
-          ),
-          Text('${item['quantity']} × \$${item['unit_price']}'),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 70,
-            child: Text(
-              '\$${item['line_total']}',
-              textAlign: TextAlign.right,
-              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -223,8 +394,15 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
+String _money(dynamic value) =>
+    '\$${(num.tryParse((value ?? '0').toString()) ?? 0).toStringAsFixed(2)}';
+
 class _TotalRow extends StatelessWidget {
-  const _TotalRow({required this.label, required this.value, this.bold = false});
+  const _TotalRow({
+    required this.label,
+    required this.value,
+    this.bold = false,
+  });
 
   final String label;
   final dynamic value;
@@ -233,14 +411,26 @@ class _TotalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: bold ? 18 : 14,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
           Text(
-            '\$$value',
-            style: TextStyle(fontWeight: bold ? FontWeight.w700 : null),
+            _money(value),
+            style: TextStyle(
+              fontSize: bold ? 22 : 14,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -274,10 +464,7 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (!ctr.canStart &&
-          !ctr.canComplete &&
-          !ctr.canCancel &&
-          !ctr.canPay) {
+      if (!ctr.canStart && !ctr.canComplete && !ctr.canCancel && !ctr.canPay) {
         return const SizedBox.shrink();
       }
 
@@ -311,11 +498,11 @@ class _Actions extends StatelessWidget {
               onPressed: busy
                   ? null
                   : () => showConfirmDialog(
-                        context: context,
-                        message: 'Cancel this order?'.tr,
-                        confirmText: 'Yes, cancel'.tr,
-                        onConfirm: ctr.cancel,
-                      ),
+                      context: context,
+                      message: 'Cancel this order?'.tr,
+                      confirmText: 'Yes, cancel'.tr,
+                      onConfirm: ctr.cancel,
+                    ),
               icon: const Icon(Icons.cancel_outlined),
               label: Text('Cancel Order'.tr),
               style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
@@ -369,9 +556,13 @@ class _PaymentSheetState extends State<_PaymentSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Record Payment'.tr,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                'Record Payment'.tr,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
                 'The full total is always charged.'.tr,
@@ -413,8 +604,10 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                 child: ElevatedButton(
                   onPressed: widget.ctr.isActing.value
                       ? null
-                      : () => widget.ctr
-                              .pay(_method, reference: _reference.text.trim()),
+                      : () => widget.ctr.pay(
+                          _method,
+                          reference: _reference.text.trim(),
+                        ),
                   child: Text('Pay'.tr),
                 ),
               ),

@@ -11,6 +11,7 @@ use App\Models\ProductVariant;
 use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -34,6 +35,78 @@ class OrdersApiTest extends TestCase
         $variant = $this->createVariant($shop);
 
         $this->postJson('/api/v1/orders', $this->payload($variant))->assertCreated();
+    }
+
+    public function test_order_numbers_increment_per_shop_and_local_day(): void
+    {
+        $this->travelTo(now()->setDateTime(2026, 12, 8, 16, 59, 0));
+        $shop = $this->authenticate(timezone: 'Asia/Bangkok');
+        $variant = $this->createVariant($shop);
+
+        foreach (['001', '002'] as $sequence) {
+            $this->postJson('/api/v1/orders', $this->payload($variant))
+                ->assertCreated()
+                ->assertJsonPath('data.order_number', 'O-20261208-'.$sequence);
+        }
+
+        $this->travelTo(now()->addMinute());
+        $this->postJson('/api/v1/orders', $this->payload($variant))
+            ->assertCreated()
+            ->assertJsonPath('data.order_number', 'O-20261209-001');
+
+        $otherShop = $this->authenticate(timezone: 'Asia/Bangkok');
+        $this->postJson('/api/v1/orders', $this->payload($this->createVariant($otherShop)))
+            ->assertCreated()
+            ->assertJsonPath('data.order_number', 'O-20261209-001');
+    }
+
+    public function test_order_numbers_continue_beyond_three_digits(): void
+    {
+        $this->travelTo(now()->setDateTime(2026, 12, 8, 12, 0, 0));
+        $shop = $this->authenticate();
+        $variant = $this->createVariant($shop);
+        $order = $this->createForeignOrder($shop);
+        $order->update(['order_number' => 'O-20261208-999']);
+
+        foreach (['1000', '1001'] as $sequence) {
+            $this->postJson('/api/v1/orders', $this->payload($variant))
+                ->assertCreated()
+                ->assertJsonPath('data.order_number', 'O-20261208-'.$sequence);
+        }
+    }
+
+    public function test_legacy_order_numbers_and_inventory_references_are_converted(): void
+    {
+        $shop = $this->authenticate(timezone: 'Asia/Bangkok');
+        $variant = $this->createVariant($shop);
+        $ingredient = $this->createRecipe($variant, '10.000', '1.000');
+        $orders = [];
+        foreach (['2026-12-08 16:00:00', '2026-12-08 16:30:00', '2026-12-08 17:00:00'] as $date) {
+            $order = $this->createForeignOrder($shop);
+            $order->forceFill(['created_at' => $date])->save();
+            $orders[] = $order;
+        }
+        DB::table('inventory_movements')->insert([
+            'shop_id' => $shop->id,
+            'ingredient_id' => $ingredient->id,
+            'user_id' => auth()->id(),
+            'type' => 'order_consumption',
+            'quantity' => '1.000',
+            'reference_type' => 'order',
+            'reference_id' => $orders[0]->id,
+            'notes' => 'Order '.$orders[0]->order_number,
+        ]);
+        $migration = require database_path('migrations/2026_12_08_094225_convert_legacy_order_numbers.php');
+        $migration->up();
+        $migration->up();
+
+        foreach (['O-20261208-001', 'O-20261208-002', 'O-20261209-001'] as $index => $number) {
+            $this->assertSame($number, $orders[$index]->fresh()->order_number);
+        }
+        $this->assertDatabaseHas('inventory_movements', [
+            'reference_id' => $orders[0]->id,
+            'notes' => 'Order O-20261208-001',
+        ]);
     }
 
     public function test_create_calculates_totals_server_side_and_snapshots_items(): void

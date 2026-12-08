@@ -11,14 +11,30 @@ class InventoryMovementController extends GetxController {
   final InventoryMovementService _movementService;
 
   InventoryMovementController({InventoryMovementService? movementService})
-      : _movementService = movementService ?? InventoryMovementService();
+    : _movementService = movementService ?? InventoryMovementService();
 
-  final RxList<Map<String, dynamic>> ingredients =
-      <Map<String, dynamic>>[].obs;
-  final RxList<Map<String, dynamic>> movements =
-      <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> ingredients = <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> movements = <Map<String, dynamic>>[].obs;
   final Rxn<Map<String, dynamic>> selectedIngredient = Rxn();
   final RxString movementType = 'stock_in'.obs;
+  final RxString searchQuery = ''.obs;
+  final searchController = TextEditingController();
+
+  List<Map<String, dynamic>> get filteredMovements {
+    final query = searchQuery.value.trim().toLowerCase();
+    if (query.isEmpty) return movements.toList();
+
+    return movements.where((movement) {
+      final ingredient = movement['ingredient'];
+      final name = ingredient is Map ? ingredient['name'] : null;
+      final type = (movement['type'] ?? '').toString().replaceAll('_', ' ');
+      return [
+        name,
+        type,
+        movement['notes'],
+      ].any((value) => (value ?? '').toString().toLowerCase().contains(query));
+    }).toList();
+  }
 
   final quantityController = TextEditingController();
   final unitCostController = TextEditingController();
@@ -31,7 +47,6 @@ class InventoryMovementController extends GetxController {
   final RxBool isLoadingMovements = false.obs;
   final RxBool isSaving = false.obs;
 
-  /// Only these roles may record movements (same rule as the API).
   bool get canManage {
     final user = storage.lastUserLoginRead['user'];
     final String role = user is Map ? (user['role'] ?? '').toString() : '';
@@ -53,6 +68,7 @@ class InventoryMovementController extends GetxController {
 
   @override
   void onClose() {
+    searchController.dispose();
     quantityController.dispose();
     unitCostController.dispose();
     notesController.dispose();
@@ -172,21 +188,15 @@ class InventoryMovementController extends GetxController {
 
       // Nothing maps to a visible field — fall back so the user isn't stuck.
       if (!e.errors.keys.any(_formFields.contains)) {
-        ToastWidget.show(
-          message: e.message,
-          type: ToastType.error,
-        );
+        ToastWidget.show(message: e.message, type: ToastType.error);
       }
       return;
     }
 
-    ToastWidget.show(
-      message: e.toString(),
-      type: ToastType.error,
-    );
+    ToastWidget.show(message: e.toString(), type: ToastType.error);
   }
 
-  Future<void> onSubmit() async {
+  Future<bool> onSubmit() async {
     final ingredient = selectedIngredient.value;
 
     if (ingredient == null) {
@@ -194,16 +204,18 @@ class InventoryMovementController extends GetxController {
         message: 'Select an ingredient'.tr,
         type: ToastType.warning,
       );
-      return;
+      return false;
     }
 
     serverErrors.clear();
 
-    final quantityError =
-        validateQuantity(movementType.value, quantityController.text);
+    final quantityError = validateQuantity(
+      movementType.value,
+      quantityController.text,
+    );
     if (quantityError != null) {
       serverErrors['quantity'] = quantityError;
-      return;
+      return false;
     }
 
     try {
@@ -237,8 +249,10 @@ class InventoryMovementController extends GetxController {
         message: 'Movement recorded successfully'.tr,
         type: ToastType.success,
       );
+      return true;
     } catch (e) {
       _handleSaveError(e);
+      return false;
     } finally {
       isSaving.value = false;
     }

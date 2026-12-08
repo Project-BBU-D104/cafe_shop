@@ -11,12 +11,12 @@ class OrderScreen extends StatelessWidget {
   final OrderController ctr = Get.put(OrderController());
 
   static MaterialColor statusColor(String status) => switch (status) {
-        'pending' => Colors.orange,
-        'preparing' => Colors.blue,
-        'completed' => Colors.green,
-        'cancelled' => Colors.red,
-        _ => Colors.blueGrey,
-      };
+    'pending' => Colors.orange,
+    'preparing' => Colors.blue,
+    'completed' => Colors.green,
+    'cancelled' => Colors.red,
+    _ => Colors.blueGrey,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -36,62 +36,109 @@ class OrderScreen extends StatelessWidget {
         icon: const Icon(Icons.add_shopping_cart),
         label: Text('New Order'.tr),
       ),
-      body: Obx(() {
-        if (ctr.isLoading.value && ctr.orders.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (ctr.error.value != null && ctr.orders.isEmpty) {
-          return _Message(
-            text: ctr.error.value!,
-            actionLabel: 'Retry',
-            onAction: () => ctr.load(refresh: true),
-          );
-        }
-
-        if (ctr.orders.isEmpty) {
-          return _Message(text: 'No orders yet'.tr);
-        }
-
-        return RefreshIndicator(
-          onRefresh: () => ctr.load(refresh: true),
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification.metrics.pixels >=
-                  notification.metrics.maxScrollExtent - 200) {
-                ctr.loadMore();
-              }
-              return false;
-            },
-            child: ListView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(12),
-              itemCount: ctr.orders.length + (ctr.isLoading.value ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index >= ctr.orders.length) {
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                return _OrderTile(
-                  order: ctr.orders[index],
-                  onTap: () async {
-                    final id = ctr.orders[index]['id'];
-                    await Get.toNamed(
-                      '/orders/$id',
-                      arguments: {'id': id},
-                      id: 1,
-                    );
-                    ctr.load(refresh: true);
-                  },
-                );
-              },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: TextField(
+              controller: ctr.searchController,
+              onChanged: (value) => ctr.searchQuery.value = value,
+              decoration: InputDecoration(
+                hintText: 'Search orders'.tr,
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide.none,
+                ),
+                suffixIcon: Obx(
+                  () => ctr.searchQuery.value.isEmpty
+                      ? const SizedBox.shrink()
+                      : IconButton(
+                          tooltip: 'Clear search'.tr,
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            ctr.searchController.clear();
+                            ctr.searchQuery.value = '';
+                          },
+                        ),
+                ),
+              ),
             ),
           ),
-        );
-      }),
+          Expanded(
+            child: Obx(() {
+              if (ctr.isLoading.value && ctr.orders.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (ctr.error.value != null && ctr.orders.isEmpty) {
+                return _Message(
+                  text: ctr.error.value!,
+                  actionLabel: 'Retry',
+                  onAction: () => ctr.load(refresh: true),
+                );
+              }
+
+              if (ctr.orders.isEmpty) {
+                return _Message(text: 'No orders yet'.tr);
+              }
+
+              final orders = ctr.filteredOrders;
+              if (orders.isEmpty) {
+                return _Message(
+                  text: 'No orders match your search'.tr,
+                  actionLabel: ctr.hasMore.value
+                      ? (ctr.isLoading.value
+                            ? 'Loading…'.tr
+                            : 'Load more orders'.tr)
+                      : null,
+                  onAction: ctr.isLoading.value ? null : ctr.loadMore,
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: () => ctr.load(refresh: true),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.pixels >=
+                        notification.metrics.maxScrollExtent - 200) {
+                      ctr.loadMore();
+                    }
+                    return false;
+                  },
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                    itemCount: orders.length + (ctr.isLoading.value ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index >= orders.length) {
+                        return const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+
+                      return _OrderTile(
+                        order: orders[index],
+                        onTap: () async {
+                          final id = orders[index]['id'];
+                          await Get.toNamed(
+                            '/orders/$id',
+                            arguments: {'id': id},
+                            id: 1,
+                          );
+                          ctr.load(refresh: true);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 }

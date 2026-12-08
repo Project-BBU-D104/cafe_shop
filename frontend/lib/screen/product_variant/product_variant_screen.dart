@@ -13,8 +13,7 @@ class ProductVariantScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final String productName =
-          (ctr.product.value?['name'] ?? '').toString();
+      final String productName = (ctr.product.value?['name'] ?? '').toString();
 
       return Scaffold(
         appBar: CustomAppBar(
@@ -32,85 +31,106 @@ class ProductVariantScreen extends StatelessWidget {
               )
             : RefreshIndicator(
                 onRefresh: ctr.onGetVariants,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      children: [
-                        SearchWidget(
-                          title: 'Search Variant',
-                        ),
-                        const SizedBox(height: 12),
-                        Obx(() {
-                          if (ctr.isLoading.value &&
-                              ctr.variantsList.isEmpty) {
-                            return const Padding(
-                              padding: EdgeInsets.all(32),
-                              child: Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                            );
-                          }
-
-                          if (ctr.variantsList.isEmpty) {
-                            return const Padding(
-                              padding: EdgeInsets.all(32),
-                              child: Center(
-                                child: Text(
-                                  'No variants found',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-
-                          if (ctr.searchVariantList.isEmpty) {
-                            return const Padding(
-                              padding: EdgeInsets.all(32),
-                              child: Center(
-                                child: Text(
-                                  'Search not found',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-
-                          final bool canManage = ctr.canManage;
-
-                          return Column(
-                            children: ctr.searchVariantList.map((variant) {
-                              // Read-only roles get no menu: the API rejects writes.
-                              return CardProductVariantWidget(
-                                variant: variant,
-                                canManage: canManage,
-                                onEdit: canManage
-                                    ? () => ctr.onEditVariant(
-                                          context,
-                                          variant['id'],
-                                        )
-                                    : null,
-                                onDelete: canManage
-                                    ? () => ctr.onDeleteVariant(
-                                          variant['id'],
-                                          context,
-                                        )
-                                    : null,
-                              );
-                            }).toList(),
-                          );
-                        }),
-                        const SizedBox(height: 70),
-                      ],
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                      child: SearchWidget(title: 'Search Variant'),
                     ),
-                  ),
+                    Expanded(
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 70),
+                            sliver: SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Obx(() {
+                                if (ctr.isLoading.value &&
+                                    ctr.variantsList.isEmpty) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(32),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                }
+
+                                if (ctr.variantsList.isEmpty) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(32),
+                                    child: Center(
+                                      child: Text(
+                                        'No variants found',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                if (ctr.searchVariantList.isEmpty) {
+                                  return Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(32),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.search_off_rounded,
+                                            size: 64,
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                          ),
+                                          const SizedBox(height: 16),
+                                          Text(
+                                            'Search not found'.tr,
+                                            textAlign: TextAlign.center,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                final bool canManage = ctr.canManage;
+
+                                return Column(
+                                  children: ctr.searchVariantList.map((
+                                    variant,
+                                  ) {
+                                    // Read-only roles get no menu: the API rejects writes.
+                                    return CardProductVariantWidget(
+                                      variant: variant,
+                                      canManage: canManage,
+                                      onEdit: canManage
+                                          ? () => ctr.onEditVariant(
+                                              context,
+                                              variant['id'],
+                                            )
+                                          : null,
+                                      onDelete: canManage
+                                          ? () => ctr.onDeleteVariant(
+                                              variant['id'],
+                                              context,
+                                            )
+                                          : null,
+                                    );
+                                  }).toList(),
+                                );
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
         floatingActionButton: (ctr.product.value == null || !ctr.canManage)

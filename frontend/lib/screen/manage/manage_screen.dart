@@ -16,62 +16,128 @@ class ManageScreen extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            return SingleChildScrollView(
+            return Padding(
               padding: const EdgeInsets.all(12.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  SearchFeatureWidget(title: "Search Function".tr,
+                  SearchFeatureWidget(
+                    title: "Search Function".tr,
                     ctr: controller.searchCtr,
                   ),
 
                   const SizedBox(height: 15),
 
-                  Obx(() {
-                    final sections = controller.filteredSections;
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, contentConstraints) =>
+                          SingleChildScrollView(
+                            child: Obx(() {
+                              final sections = controller.filteredSections;
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var section in sections) ...[
-                          Text(
-                            section["title"],
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                              if (sections.isEmpty) {
+                                return ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: contentConstraints.maxHeight,
+                                  ),
+                                  child: Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                        vertical: 24,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.search_off_rounded,
+                                            size: 72,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                                .withValues(alpha: 0.4),
+                                          ),
+                                          const SizedBox(height: 16),
+                                          Text(
+                                            'Not Found'.tr,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleLarge,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'No results for "@query"'.trParams({
+                                              'query': controller
+                                                  .searchCtr
+                                                  .keyword
+                                                  .value,
+                                            }),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
 
-                          const SizedBox(height: 10),
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (var section in sections) ...[
+                                    Text(
+                                      section["title"],
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
 
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: (section["items"] as List).length,
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: _getCrossAxisCount(constraints.maxWidth),
-                              crossAxisSpacing: 10,
-                              mainAxisSpacing: 10,
-                              childAspectRatio: _getAspectRatio(constraints.maxWidth),
-                            ),
-                            itemBuilder: (context, index) {
-                              final item = (section["items"] as List)[index];
+                                    const SizedBox(height: 10),
 
-                              return CardFeatureWidget(
-                                title: item["title"],
-                                // subtitle: item["subtitle"],
-                                icon: item["icon"],
-                                onTap: () => controller.goTo(item["route"]),
+                                    GridView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount:
+                                          (section["items"] as List).length,
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: _getCrossAxisCount(
+                                              constraints.maxWidth,
+                                            ),
+                                            crossAxisSpacing: 10,
+                                            mainAxisSpacing: 10,
+                                            childAspectRatio: _getAspectRatio(
+                                              constraints.maxWidth,
+                                            ),
+                                          ),
+                                      itemBuilder: (context, index) {
+                                        final item =
+                                            (section["items"] as List)[index];
+
+                                        return CardFeatureWidget(
+                                          title: item["title"],
+                                          // subtitle: item["subtitle"],
+                                          icon: item["icon"],
+                                          onTap: () =>
+                                              controller.goTo(item["route"]),
+                                        );
+                                      },
+                                    ),
+
+                                    const SizedBox(height: 15),
+                                  ],
+                                ],
                               );
-                            },
+                            }),
                           ),
-
-                          const SizedBox(height: 15),
-                        ],
-                      ],
-                    );
-                  }),
+                    ),
+                  ),
                 ],
               ),
             );

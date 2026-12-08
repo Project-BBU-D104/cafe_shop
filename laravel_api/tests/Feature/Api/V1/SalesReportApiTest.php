@@ -40,8 +40,10 @@ class SalesReportApiTest extends TestCase
             ->assertJsonPath('data.best_sellers.0.quantity', 2)
             ->assertJsonPath('data.best_sellers.0.item_subtotal', '5.00')
             ->assertJsonPath('data.best_sellers.1.item_subtotal', '2.00')
+            ->assertJsonPath('data.sales.0.order_id', $second->id)
             ->assertJsonPath('data.sales.0.order_number', $second->order_number)
             ->assertJsonPath('data.sales.0.amount_paid', '0.00')
+            ->assertJsonPath('data.sales.1.order_id', $first->id)
             ->assertJsonPath('data.sales.1.order_number', $first->order_number)
             ->assertJsonPath('data.sales.1.payment_method', 'cash')
             ->assertJsonPath('data.sales.1.amount_paid', '5.50');

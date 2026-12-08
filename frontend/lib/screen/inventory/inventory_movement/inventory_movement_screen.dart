@@ -7,8 +7,9 @@ import 'package:get/get.dart';
 class InventoryMovementScreen extends StatelessWidget {
   InventoryMovementScreen({super.key});
 
-  final InventoryMovementController ctr =
-      Get.put(InventoryMovementController());
+  final InventoryMovementController ctr = Get.put(
+    InventoryMovementController(),
+  );
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -30,135 +31,227 @@ class InventoryMovementScreen extends StatelessWidget {
         showBack: true,
         onBack: () => Navigator.pop(context),
       ),
-      body: canManage ? _buildForm(context) : _buildNoAccess(),
+      body: canManage
+          ? RefreshIndicator(
+              onRefresh: ctr.onRefresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: ctr.searchController,
+                      onChanged: (value) => ctr.searchQuery.value = value,
+                      decoration: InputDecoration(
+                        hintText: 'Search movements'.tr,
+                        prefixIcon: const Icon(Icons.search),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: Obx(
+                          () => ctr.searchQuery.value.isEmpty
+                              ? const SizedBox.shrink()
+                              : IconButton(
+                                  tooltip: 'Clear search'.tr,
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () {
+                                    ctr.searchController.clear();
+                                    ctr.searchQuery.value = '';
+                                  },
+                                ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabel('Recent Movements'.tr),
+                    const SizedBox(height: 12),
+                    _buildMovementList(),
+                  ],
+                ),
+              ),
+            )
+          : _buildNoAccess(),
+      floatingActionButton: canManage
+          ? FloatingActionButton(
+              tooltip: 'Record Movement'.tr,
+              onPressed: () => _showMovementForm(context),
+              child: const Icon(Icons.add),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _showMovementForm(BuildContext context) async {
+    ctr.selectedIngredient.value = null;
+    ctr.movementType.value = 'stock_in';
+    ctr.quantityController.clear();
+    ctr.unitCostController.clear();
+    ctr.notesController.clear();
+    ctr.serverErrors.clear();
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: Dialog(
+          insetPadding: const EdgeInsets.all(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                  child: Row(
+                    children: [
+                      Expanded(child: _buildLabel('Record Movement'.tr)),
+                      Obx(
+                        () => IconButton(
+                          tooltip: 'Close'.tr,
+                          onPressed: ctr.isSaving.value
+                              ? null
+                              : () => Navigator.pop(dialogContext),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(child: _buildForm(dialogContext)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildForm(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: ctr.onRefresh,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildLabel('Ingredient'.tr),
-              const SizedBox(height: 5),
-              _buildIngredientField(context),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildLabel('Ingredient'.tr),
+            const SizedBox(height: 5),
+            _buildIngredientField(context),
 
-              const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-              _buildLabel('Movement Type'.tr),
-              const SizedBox(height: 5),
-              DropdownButtonFormField<String>(
-                initialValue: ctr.movementType.value,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.swap_vert),
-                ),
-                items: _movementTypes.entries
-                    .map(
-                      (entry) => DropdownMenuItem<String>(
-                        value: entry.key,
-                        child: Text(entry.value.tr),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) ctr.movementType.value = value;
-                },
+            _buildLabel('Movement Type'.tr),
+            const SizedBox(height: 5),
+            DropdownButtonFormField<String>(
+              initialValue: ctr.movementType.value,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.swap_vert),
               ),
-
-              const SizedBox(height: 12),
-
-              _buildLabel('Quantity'.tr),
-              const SizedBox(height: 5),
-              _buildTextField(
-                errorKey: 'quantity',
-                controller: ctr.quantityController,
-                hintText: 'Enter quantity'.tr,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                prefixIcon: const Icon(Icons.numbers),
-              ),
-
-              const SizedBox(height: 12),
-
-              _buildLabel('Unit Cost (optional)'.tr),
-              const SizedBox(height: 5),
-              _buildTextField(
-                errorKey: 'unit_cost',
-                controller: ctr.unitCostController,
-                hintText: 'Enter unit cost'.tr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                prefixIcon: const Icon(Icons.attach_money),
-                validator: _validateOptionalAmount,
-              ),
-
-              const SizedBox(height: 12),
-
-              _buildLabel('Notes (optional)'.tr),
-              const SizedBox(height: 5),
-              _buildTextField(
-                errorKey: 'notes',
-                controller: ctr.notesController,
-                hintText: 'Enter notes'.tr,
-                prefixIcon: const Icon(Icons.notes),
-                maxLines: 3,
-              ),
-
-              const SizedBox(height: 15),
-
-              SizedBox(
-                width: double.infinity,
-                height: 45,
-                child: Obx(
-                  () => ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
+              items: _movementTypes.entries
+                  .map(
+                    (entry) => DropdownMenuItem<String>(
+                      value: entry.key,
+                      child: Text(entry.value.tr),
                     ),
-                    onPressed: ctr.isSaving.value
-                        ? null
-                        : () {
-                            if (_formKey.currentState!.validate()) {
-                              FocusScope.of(context).unfocus();
-                              ctr.onSubmit();
-                            }
-                          },
-                    child: ctr.isSaving.value
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            'Record Movement'.tr,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) ctr.movementType.value = value;
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            _buildLabel('Quantity'.tr),
+            const SizedBox(height: 5),
+            _buildTextField(
+              errorKey: 'quantity',
+              controller: ctr.quantityController,
+              hintText: 'Enter quantity'.tr,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              prefixIcon: const Icon(Icons.numbers),
+            ),
+
+            const SizedBox(height: 12),
+
+            _buildLabel('Unit Cost (optional)'.tr),
+            const SizedBox(height: 5),
+            _buildTextField(
+              errorKey: 'unit_cost',
+              controller: ctr.unitCostController,
+              hintText: 'Enter unit cost'.tr,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              prefixIcon: const Icon(Icons.attach_money),
+              validator: _validateOptionalAmount,
+            ),
+
+            const SizedBox(height: 12),
+
+            _buildLabel('Notes (optional)'.tr),
+            const SizedBox(height: 5),
+            _buildTextField(
+              errorKey: 'notes',
+              controller: ctr.notesController,
+              hintText: 'Enter notes'.tr,
+              prefixIcon: const Icon(Icons.notes),
+              maxLines: 3,
+            ),
+
+            const SizedBox(height: 15),
+
+            SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: Obx(
+                () => ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    foregroundColor: Colors.white,
                   ),
+                  onPressed: ctr.isSaving.value
+                      ? null
+                      : () async {
+                          if (_formKey.currentState!.validate()) {
+                            FocusScope.of(context).unfocus();
+                            final saved = await ctr.onSubmit();
+                            if (saved && context.mounted) {
+                              Navigator.pop(context);
+                            }
+                          }
+                        },
+                  child: ctr.isSaving.value
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.add),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Record Movement'.tr,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ),
-
-              const SizedBox(height: 24),
-
-              _buildLabel('Recent Movements'.tr),
-              const SizedBox(height: 8),
-              _buildMovementList(),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -183,10 +276,16 @@ class InventoryMovementScreen extends StatelessWidget {
         );
       }
 
-      // shortcut: first page only (50 rows, 10 shown); add paging when needed.
-      return Column(
-        children: ctr.movements.take(10).map(_buildMovementRow).toList(),
-      );
+      final movements = ctr.filteredMovements;
+      if (movements.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Text('No movements match your search'.tr),
+        );
+      }
+
+      // Search covers movements returned by the API's current page.
+      return Column(children: movements.map(_buildMovementRow).toList());
     });
   }
 
@@ -197,8 +296,9 @@ class InventoryMovementScreen extends StatelessWidget {
     final String name = ingredient is Map && ingredient['name'] != null
         ? ingredient['name'].toString()
         : '#${movement['ingredient_id']}';
-    final String unit =
-        ingredient is Map ? (ingredient['unit'] ?? '').toString() : '';
+    final String unit = ingredient is Map
+        ? (ingredient['unit'] ?? '').toString()
+        : '';
 
     final String signedQuantity = formatQuantity(
       type,
@@ -216,9 +316,7 @@ class InventoryMovementScreen extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
@@ -324,20 +422,20 @@ class InventoryMovementScreen extends StatelessWidget {
       value.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
 
   static MaterialColor _typeColor(String type) => switch (type) {
-        'stock_in' => Colors.green,
-        'stock_out' => Colors.blue,
-        'adjustment' => Colors.orange,
-        'waste' => Colors.brown,
-        _ => Colors.blueGrey,
-      };
+    'stock_in' => Colors.green,
+    'stock_out' => Colors.blue,
+    'adjustment' => Colors.orange,
+    'waste' => Colors.brown,
+    _ => Colors.blueGrey,
+  };
 
   static IconData _typeIcon(String type) => switch (type) {
-        'stock_in' => Icons.arrow_downward,
-        'stock_out' => Icons.arrow_upward,
-        'adjustment' => Icons.tune,
-        'waste' => Icons.delete_outline,
-        _ => Icons.swap_vert,
-      };
+    'stock_in' => Icons.arrow_downward,
+    'stock_out' => Icons.arrow_upward,
+    'adjustment' => Icons.tune,
+    'waste' => Icons.delete_outline,
+    _ => Icons.swap_vert,
+  };
 
   Widget _buildIngredientField(BuildContext context) {
     return Obx(() {
@@ -382,10 +480,7 @@ class InventoryMovementScreen extends StatelessWidget {
         padding: const EdgeInsets.all(32),
         child: Text(
           'You do not have access to inventory movements'.tr,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
-          ),
+          style: const TextStyle(fontSize: 16, color: Colors.grey),
         ),
       ),
     );
@@ -394,10 +489,7 @@ class InventoryMovementScreen extends StatelessWidget {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontWeight: FontWeight.w600,
-        fontSize: 16,
-      ),
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
     );
   }
 
@@ -427,21 +519,23 @@ class InventoryMovementScreen extends StatelessWidget {
     int maxLines = 1,
     String? Function(String?)? validator,
   }) {
-    return Obx(() => TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          maxLines: maxLines,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hintText,
-            // Last 422 message for this field, if the API rejected it.
-            errorText: ctr.serverErrors[errorKey],
-            border: const OutlineInputBorder(),
-            prefixIcon: prefixIcon,
-          ),
-          onChanged: (_) => ctr.serverErrors.remove(errorKey),
-          validator: validator,
-        ));
+    return Obx(
+      () => TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          hintText: hintText,
+          // Last 422 message for this field, if the API rejected it.
+          errorText: ctr.serverErrors[errorKey],
+          border: const OutlineInputBorder(),
+          prefixIcon: prefixIcon,
+        ),
+        onChanged: (_) => ctr.serverErrors.remove(errorKey),
+        validator: validator,
+      ),
+    );
   }
 }
 
@@ -467,8 +561,9 @@ class _IngredientPickerState extends State<_IngredientPicker> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -497,14 +592,14 @@ class _IngredientPickerState extends State<_IngredientPicker> {
                 }
 
                 final keyword = _search.text.trim().toLowerCase();
-                final items = widget.ctr.selectableIngredients.where(
-                  (ingredient) {
-                    return (ingredient['name'] ?? '')
-                        .toString()
-                        .toLowerCase()
-                        .contains(keyword);
-                  },
-                ).toList();
+                final items = widget.ctr.selectableIngredients.where((
+                  ingredient,
+                ) {
+                  return (ingredient['name'] ?? '')
+                      .toString()
+                      .toLowerCase()
+                      .contains(keyword);
+                }).toList();
 
                 if (items.isEmpty) {
                   return Padding(

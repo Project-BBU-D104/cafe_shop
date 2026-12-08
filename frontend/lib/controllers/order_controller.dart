@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:frontend/services/main_service/order_service.dart';
 import 'package:get/get.dart';
 
@@ -10,6 +11,36 @@ class OrderController extends GetxController {
   final RxBool hasMore = false.obs;
   final RxBool isLoading = false.obs;
   final RxnString error = RxnString();
+  final searchController = TextEditingController();
+  final searchQuery = ''.obs;
+
+  List<Map<String, dynamic>> get filteredOrders {
+    final query = searchQuery.value.trim().toLowerCase();
+    if (query.isEmpty) return orders.toList();
+    return orders
+        .where(
+          (order) =>
+              [
+                order['order_number'],
+                order['status'],
+                order['payment_status'],
+                order['type'],
+              ].any(
+                (value) => (value ?? '')
+                    .toString()
+                    .replaceAll('_', ' ')
+                    .toLowerCase()
+                    .contains(query),
+              ),
+        )
+        .toList();
+  }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
+  }
 
   @override
   void onInit() {
@@ -39,8 +70,9 @@ class OrderController extends GetxController {
           orders.addAll(rows);
         }
 
-        final Map<String, dynamic> meta =
-            resp['meta'] is Map ? Map<String, dynamic>.from(resp['meta']) : {};
+        final Map<String, dynamic> meta = resp['meta'] is Map
+            ? Map<String, dynamic>.from(resp['meta'])
+            : {};
 
         page.value =
             int.tryParse((meta['current_page'] ?? next).toString()) ?? next;

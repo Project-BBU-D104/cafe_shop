@@ -10,9 +10,9 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\ProductIngredient;
 use App\Models\ProductVariant;
+use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 final class OrderService
 {
@@ -26,6 +26,8 @@ final class OrderService
     public function create(array $data, User $user): Order
     {
         return DB::transaction(function () use ($data, $user): Order {
+            $shop = Shop::query()->whereKey($user->shop_id)->lockForUpdate()->firstOrFail();
+
             $requestedItems = collect($data['items'])
                 ->groupBy('product_variant_id')
                 ->map(fn ($lines, $variantId) => [
@@ -70,9 +72,7 @@ final class OrderService
 
             $order = $user->shop->orders()->create([
                 'user_id' => $user->id,
-                // Random suffix keeps same-millisecond orders apart; the unique
-                // (shop_id, order_number) index is the final guarantee.
-                'order_number' => 'BB-'.now()->format('YmdHisv').Str::upper(Str::random(4)),
+                'order_number' => $this->nextOrderNumber($shop),
                 'type' => $data['type'],
                 'status' => OrderStatus::Pending,
                 'payment_method' => $data['payment_method'] ?? null,
@@ -204,5 +204,20 @@ final class OrderService
         $discount = bcadd((string) ($amount ?? '0'), '0', 2);
 
         return bccomp($discount, $subtotal, 2) > 0 ? $subtotal : $discount;
+    }
+
+    /** The caller holds the shop row lock until the order is committed. */
+    private function nextOrderNumber(Shop $shop): string
+    {
+        $prefix = 'O-'.now($shop->timezone ?: config('app.timezone'))->format('Ymd').'-';
+        $lastNumber = $shop->orders()
+            ->where('order_number', 'like', $prefix.'%')
+            ->orderByRaw('LENGTH(order_number) DESC')
+            ->orderByDesc('order_number')
+            ->lockForUpdate()
+            ->value('order_number');
+        $sequence = $lastNumber === null ? 1 : ((int) substr($lastNumber, strlen($prefix))) + 1;
+
+        return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
     }
 }

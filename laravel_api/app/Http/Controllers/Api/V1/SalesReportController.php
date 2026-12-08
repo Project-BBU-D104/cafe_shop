@@ -71,6 +71,7 @@ class SalesReportController extends Controller
             ],
             'best_sellers' => $sellers,
             'sales' => $orders->map(fn (Order $order): array => [
+                'order_id' => $order->id,
                 'order_number' => $order->order_number,
                 'paid_at' => $order->paid_at->setTimezone($timezone)->format('Y-m-d\TH:i:sP'),
                 'payment_method' => $order->payment_method->value,

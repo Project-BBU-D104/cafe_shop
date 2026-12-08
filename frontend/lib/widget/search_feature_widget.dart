@@ -12,15 +12,11 @@ class SearchFeatureWidget extends StatelessWidget {
     required this.title,
     required this.ctr,
   });
- 
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: whiteColor, // background color
         borderRadius: BorderRadius.circular(12),
@@ -40,9 +36,7 @@ class SearchFeatureWidget extends StatelessWidget {
           filled: false,
           hintText: title.tr,
 
-          prefixIcon: const Icon(
-            Icons.search,
-          ),
+          prefixIcon: const Icon(Icons.search),
 
           suffixIcon: Obx(() {
             return ctr.keyword.value.isEmpty
@@ -54,10 +48,10 @@ class SearchFeatureWidget extends StatelessWidget {
           }),
 
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
 
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 12,
-          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),
     );

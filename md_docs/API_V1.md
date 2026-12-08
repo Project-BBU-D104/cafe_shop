@@ -125,6 +125,11 @@ accepts `?ingredient_id=`. Each row includes its `ingredient` (`name`, `unit`,
 Every authenticated staff member can take and progress orders (cashiers
 included). Orders are scoped to the acting user's shop.
 
+Order numbers use `O-YYYYMMDD-###` (for example, `O-20261208-001`).
+The sequence starts at `001` for each shop's local calendar day and grows beyond
+three digits when needed. Existing `BB-` numbers and generated inventory movement
+references are converted to the same format.
+
 Send `Content-Type: application/json`, `Accept: application/json`, and the
 bearer token on every order request below.
 
@@ -260,7 +265,7 @@ shop's UTC offset.
 {"data":{"from":"2026-11-29","to":"2026-11-29","currency":"USD",
   "summary":{"total_sales":"2.50","paid_order_count":1,"average_order_value":"2.50"},
   "best_sellers":[{"product_name":"Latte","variant_name":"Hot","quantity":1,"item_subtotal":"2.50"}],
-  "sales":[{"order_number":"BB-EXAMPLE","paid_at":"2026-11-29T09:00:00+07:00","payment_method":"cash","amount_paid":"2.50"}]}}
+  "sales":[{"order_id":1,"order_number":"O-20261129-001","paid_at":"2026-11-29T09:00:00+07:00","payment_method":"cash","amount_paid":"2.50"}]}}
 ```
 
 ## Responses

@@ -9,11 +9,11 @@ final searchCtr = Get.put(SearchFeatureController());
       <Map<String, dynamic>>[].obs;
   final List<Map<String, dynamic>> sections = [   
     {
-      "title": "Sale Report",
+      "title": "Order Report",
       "items": [
         {
-          "title": "Sale Report",
-          "subtitle": "Sale Report",
+          "title": "Order Report",
+          "subtitle": "Order Report",
           "icon": Icons.access_time_outlined,
           "route": AppRoutes.saleReport,
         },

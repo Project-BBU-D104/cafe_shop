@@ -70,6 +70,7 @@ class CategoryController extends GetxController {
   }
 
   void onAddCategory(BuildContext context) {
+    onClear();
     AppBottomSheets.show(context, child: AddCategoryWidget());
   }
 
@@ -122,6 +123,7 @@ class CategoryController extends GetxController {
   }
 
   Future<void> onEditCategory(BuildContext context, int categoryId) async {
+    onClear();
     try {
       isLoading.value = true;
 

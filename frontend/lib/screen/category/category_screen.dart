@@ -33,29 +33,45 @@ class CategoryScreen extends StatelessWidget {
                     ? 24.0
                     : 32.0;
 
-                return SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalPadding,
-                    20,
-                    horizontalPadding,
-                    96,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _CategoryPageHeader(),
-                      const SizedBox(height: 20),
-                      SearchWidget(title: 'Search Category'),
-                      const SizedBox(height: 16),
-                      _CategoryContent(
-                        controller: cateCtr,
-                        actionContext: categoryContext,
-                        onCategoryTap: (category) =>
-                            _showCategoryDetails(categoryContext, category),
+                return Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPadding,
+                        20,
+                        horizontalPadding,
+                        16,
                       ),
-                    ],
-                  ),
+                      child: SearchWidget(title: 'Search Category'),
+                    ),
+                    Expanded(
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPadding,
+                              0,
+                              horizontalPadding,
+                              96,
+                            ),
+                            sliver: SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: _CategoryContent(
+                                controller: cateCtr,
+                                actionContext: categoryContext,
+                                onCategoryTap: (category) =>
+                                    _showCategoryDetails(
+                                      categoryContext,
+                                      category,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -63,7 +79,7 @@ class CategoryScreen extends StatelessWidget {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => cateCtr.onAddCategory(categoryContext),
             icon: const Icon(Icons.add_rounded),
-            label: Text('Add Category'.tr),
+            label: Text('Category'.tr),
           ),
         ),
       ),
@@ -76,7 +92,6 @@ class CategoryScreen extends StatelessWidget {
   ) {
     final name = (category['name'] ?? '').toString();
     final description = (category['description'] ?? '').toString();
-    final categoryId = category['id'];
     final isActive = _isCategoryActive(category);
     final sortOrder = category['sort_order'] ?? category['sortOrder'];
     final createdAt = category['created_at']?.toString();
@@ -91,7 +106,7 @@ class CategoryScreen extends StatelessWidget {
 
         return Dialog(
           insetPadding: EdgeInsets.symmetric(
-            horizontal: screenSize.width < 520 ? 0 : 32,
+            horizontal: screenSize.width < 520 ? 10 : 32,
             vertical: verticalInset,
           ),
           shape: RoundedRectangleBorder(
@@ -182,12 +197,6 @@ class CategoryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (categoryId != null)
-                    _CategoryDetailRow(
-                      icon: Icons.tag_rounded,
-                      label: 'Category ID'.tr,
-                      value: categoryId.toString(),
-                    ),
                   _CategoryDetailRow(
                     icon: Icons.circle_outlined,
                     label: 'Status'.tr,
@@ -211,35 +220,39 @@ class CategoryScreen extends StatelessWidget {
                       label: 'Last Updated'.tr,
                       value: _formatCategoryDate(updatedAt),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
-                    child: Text(
-                      'Description'.tr,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                          color: theme.colorScheme.outlineVariant,
+                  if (description.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
+                      child: Text(
+                        'Description'.tr,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      child: Text(
-                        description.isEmpty
-                            ? 'No description provided'.tr
-                            : description,
-                        style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                    ),
+                  if (description.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Text(
+                          description.isEmpty
+                              ? 'No description provided'.tr
+                              : description,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            height: 1.5,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(22, 16, 22, 8),
                     child: Wrap(
@@ -290,32 +303,6 @@ class CategoryScreen extends StatelessWidget {
   }
 }
 
-class _CategoryPageHeader extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Categories'.tr,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Organize the products in your menu.'.tr,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _CategoryContent extends StatelessWidget {
   const _CategoryContent({
     required this.controller,
@@ -331,10 +318,12 @@ class _CategoryContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       if (controller.isLoading.value && controller.categoriesList.isEmpty) {
-        return const _CategoryStatePanel(
-          icon: null,
-          title: 'Loading categories...',
-          showProgress: true,
+        return const Center(
+          child: _CategoryStatePanel(
+            icon: null,
+            title: 'Loading categories...',
+            showProgress: true,
+          ),
         );
       }
 
@@ -357,10 +346,13 @@ class _CategoryContent extends StatelessWidget {
       }
 
       if (controller.searchCategoryList.isEmpty) {
-        return const _CategoryStatePanel(
-          icon: Icons.search_off_rounded,
-          title: 'Search not found',
-          message: 'Try another category name.',
+        return const Center(
+          child: _CategoryStatePanel(
+            icon: Icons.search_off_rounded,
+            title: 'Search not found',
+            message: 'Try another category name.',
+            showCard: false,
+          ),
         );
       }
 
@@ -390,6 +382,7 @@ class _CategoryStatePanel extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.showProgress = false,
+    this.showCard = true,
   });
 
   final IconData? icon;
@@ -398,6 +391,7 @@ class _CategoryStatePanel extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool showProgress;
+  final bool showCard;
 
   @override
   Widget build(BuildContext context) {
@@ -406,11 +400,13 @@ class _CategoryStatePanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+      decoration: showProgress || !showCard
+          ? null
+          : BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

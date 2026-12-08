@@ -4,19 +4,37 @@ import 'package:frontend/services/main_service/product_service.dart';
 import 'package:frontend/widget/toast_widget.dart';
 import 'package:get/get.dart';
 
-class ProductController extends GetxController{
-  final ProductService service = ProductService(); 
+class ProductController extends GetxController {
+  final ProductService service = ProductService();
   final products = <Map<String, dynamic>>[].obs;
   final isLoading = false.obs;
+  final searchTextController = TextEditingController();
+  final searchKeyword = ''.obs;
+
+  List<Map<String, dynamic>> get filteredProducts {
+    final query = searchKeyword.value.trim().toLowerCase();
+    return products
+        .where(
+          (product) =>
+              (product['name'] ?? '').toString().toLowerCase().contains(query),
+        )
+        .toList();
+  }
 
   @override
-  void onInit(){
+  void onClose() {
+    searchTextController.dispose();
+    super.onClose();
+  }
+
+  @override
+  void onInit() {
     super.onInit();
     onGetProductList();
   }
 
-  Future<void> onGetProductList() async{
-    try{
+  Future<void> onGetProductList() async {
+    try {
       isLoading.value = true;
 
       final resp = await service.getProducts();
@@ -32,13 +50,12 @@ class ProductController extends GetxController{
       } else {
         products.clear();
       }
-
-    }catch(e){
+    } catch (e) {
       ToastWidget.show(
         message: 'Failed to load products: $e',
         type: ToastType.error,
       );
-    }finally{
+    } finally {
       isLoading.value = false;
     }
   }

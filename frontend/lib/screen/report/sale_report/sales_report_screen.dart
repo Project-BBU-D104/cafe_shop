@@ -252,11 +252,20 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
+  String formatMoney(dynamic value, String currency) {
+    final amount = num.tryParse((value ?? '').toString());
+    if (amount == null) return (value ?? '').toString();
+    return NumberFormat.simpleCurrency(
+      locale: 'en_US',
+      name: currency,
+    ).format(amount);
+  }
+
   Widget buildKpiSection(Map summary, String currency) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        sectionTitle('Sales Overview'.tr, Icons.dashboard),
+        sectionTitle('Order Overview'.tr, Icons.dashboard),
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -271,8 +280,8 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
                 SizedBox(
                   width: itemWidth,
                   child: kpiCard(
-                    title: 'Total Sales'.tr,
-                    value: '${summary['total_sales']} $currency',
+                    title: 'Total Orders'.tr,
+                    value: formatMoney(summary['total_sales'], currency),
                   ),
                 ),
                 SizedBox(
@@ -286,7 +295,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
                   width: itemWidth,
                   child: kpiCard(
                     title: 'Average Order Value'.tr,
-                    value: '${summary['average_order_value']} $currency',
+                    value: formatMoney(summary['average_order_value'], currency),
                   ),
                 ),
               ],
@@ -294,54 +303,6 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
           },
         ),
       ],
-    );
-  }
-
-  Widget buildBestSellers(List<Map> sellers, String currency) {
-    return Card(
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            sectionTitle('Best Sellers'.tr, Icons.star_outline),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Product'.tr,
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ),
-                Text(
-                  'Item subtotal'.tr,
-                  style: TextStyle(color: Colors.grey.shade600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            for (final (index, item) in sellers.indexed)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${index + 1}. ${item['product_name']} (${item['variant_name']})',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text('${'Qty'.tr} ${item['quantity']}'),
-                    const SizedBox(width: 12),
-                    Text('${item['item_subtotal']} $currency'),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -353,16 +314,27 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sectionTitle('Sales'.tr, Icons.receipt_long),
+            sectionTitle('Order'.tr, Icons.receipt_long),
             const SizedBox(height: 8),
             for (final sale in sales)
               ListTile(
+                onTap: sale['order_id'] == null
+                    ? null
+                    : () async {
+                        final id = sale['order_id'];
+                        await Get.toNamed(
+                          '/orders/$id',
+                          arguments: {'id': id},
+                          id: 1,
+                        );
+                        if (mounted) _refresh();
+                      },
                 contentPadding: EdgeInsets.zero,
                 title: Text((sale['order_number'] ?? '').toString()),
                 subtitle: Text(
                   '${wallTime((sale['paid_at'] ?? '').toString())} · ${sale['payment_method']}',
                 ),
-                trailing: Text('${sale['amount_paid']} $currency'),
+                trailing: Text(formatMoney(sale['amount_paid'], currency)),
               ),
           ],
         ),
@@ -420,7 +392,6 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   Widget buildReport(Map<String, dynamic> data) {
     final String currency = (data['currency'] ?? 'USD').toString();
     final summary = data['summary'] as Map;
-    final sellers = (data['best_sellers'] as List).cast<Map>();
     final sales = (data['sales'] as List).cast<Map>();
 
     return Column(
@@ -430,11 +401,8 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         const SizedBox(height: 16),
         if (sales.isEmpty)
           stateCard(Icons.receipt_long_outlined, 'No sales in this range'.tr)
-        else ...[
-          buildBestSellers(sellers, currency),
-          const SizedBox(height: 16),
+        else
           buildSales(sales, currency),
-        ],
       ],
     );
   }
@@ -443,7 +411,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Sales Report',
+        title: 'Order Report',
         centerTitle: false,
         showRefresh: _canView,
         onRefresh: _refresh,
