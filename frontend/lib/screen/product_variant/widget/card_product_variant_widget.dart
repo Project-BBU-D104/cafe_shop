@@ -18,26 +18,27 @@ class CardProductVariantWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String name =
-        (variant['name'] ?? '').toString();
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final String name = (variant['name'] ?? '').toString();
 
     final dynamic price = variant['price'];
 
     final String priceText =
         '\$${(double.tryParse(price.toString()) ?? 0).toStringAsFixed(2)}';
 
-    final bool isAvailable =
-        asBool(variant['isAvailable'] ?? variant['is_available']);
+    final bool isAvailable = asBool(
+      variant['isAvailable'] ?? variant['is_available'],
+    );
 
-    final bool isDefault =
-        asBool(variant['isDefault'] ?? variant['is_default']);
+    final bool isDefault = asBool(
+      variant['isDefault'] ?? variant['is_default'],
+    );
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -47,12 +48,12 @@ class CardProductVariantWidget extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFEEE8),
+                color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 Icons.coffee_outlined,
-                color: const Color(0xff35180C),
+                color: colors.onPrimaryContainer,
                 size: 26,
               ),
             ),
@@ -73,7 +74,7 @@ class CardProductVariantWidget extends StatelessWidget {
                     priceText,
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.grey.shade600,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -89,8 +90,12 @@ class CardProductVariantWidget extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isAvailable
-                              ? Colors.green.shade50
-                              : Colors.red.shade50,
+                              ? (isDark
+                                    ? Colors.green.shade900
+                                    : Colors.green.shade50)
+                              : (isDark
+                                    ? Colors.red.shade900
+                                    : Colors.red.shade50),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -99,8 +104,12 @@ class CardProductVariantWidget extends StatelessWidget {
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: isAvailable
-                                ? Colors.green.shade700
-                                : Colors.red.shade700,
+                                ? (isDark
+                                      ? Colors.green.shade200
+                                      : Colors.green.shade700)
+                                : (isDark
+                                      ? Colors.red.shade200
+                                      : Colors.red.shade700),
                           ),
                         ),
                       ),
@@ -111,7 +120,9 @@ class CardProductVariantWidget extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
+                            color: (isDark
+                                ? Colors.blue.shade900
+                                : Colors.blue.shade50),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -119,7 +130,9 @@ class CardProductVariantWidget extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue.shade700,
+                              color: (isDark
+                                  ? Colors.blue.shade200
+                                  : Colors.blue.shade700),
                             ),
                           ),
                         ),
@@ -154,19 +167,21 @@ class CardProductVariantWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: Row(
                       children: [
                         Icon(
                           Icons.delete_outline,
                           size: 20,
-                          color: Colors.red,
+                          color: Theme.of(context).colorScheme.error,
                         ),
                         SizedBox(width: 10),
                         Text(
                           'Delete',
-                          style: TextStyle(color: Colors.red),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ],
                     ),

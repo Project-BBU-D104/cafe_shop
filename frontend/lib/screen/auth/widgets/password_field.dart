@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class PasswordField extends StatefulWidget {
   final TextEditingController controller;
 
-  const PasswordField({
-    super.key,
-    required this.controller,
-  });
+  const PasswordField({super.key, required this.controller});
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -24,12 +21,12 @@ class _PasswordFieldState extends State<PasswordField> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               "Security Passcode",
               style: TextStyle(
                 fontSize: 8,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF24130C),
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
 
@@ -37,11 +34,11 @@ class _PasswordFieldState extends State<PasswordField> {
               onTap: () {
                 // Forgot password
               },
-              child: const Text(
+              child: Text(
                 "Forgot?",
                 style: TextStyle(
                   fontSize: 8,
-                  color: Color(0xFF35180C),
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -55,23 +52,23 @@ class _PasswordFieldState extends State<PasswordField> {
         TextField(
           controller: widget.controller,
           obscureText: obscurePassword,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: Color(0xFF3D2A23),
+            color: Theme.of(context).colorScheme.onSurface,
             letterSpacing: 2,
           ),
           decoration: InputDecoration(
             hintText: "Password",
             hintStyle: TextStyle(
               fontSize: 10,
-              color: Colors.grey.shade500,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 0,
             ),
 
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.lock_outline,
               size: 15,
-              color: Color(0xFF35180C),
+              color: Theme.of(context).colorScheme.primary,
             ),
 
             suffixIcon: IconButton(
@@ -85,12 +82,12 @@ class _PasswordFieldState extends State<PasswordField> {
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
                 size: 15,
-                color: const Color(0xFF35180C),
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
 
             filled: true,
-            fillColor: const Color(0xFFFFF0EB),
+            fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
 
             contentPadding: const EdgeInsets.symmetric(
               vertical: 0,
@@ -109,8 +106,8 @@ class _PasswordFieldState extends State<PasswordField> {
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(
-                color: Color(0xFF35180C),
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
                 width: 1,
               ),
             ),

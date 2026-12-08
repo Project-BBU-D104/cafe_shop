@@ -5,14 +5,6 @@ import 'package:frontend/screen/user/widget/card_user_widget.dart';
 import 'package:frontend/widget/custom_app_bar.dart';
 import 'package:get/get.dart';
 
-const _coffeeBrown = Color(0xFF5C4033);
-const _caramel = Color(0xFFC58B50);
-const _warmCream = Color(0xFFF8F6F2);
-const _surfaceWhite = Color(0xFFFFFFFF);
-const _mainText = Color(0xFF252525);
-const _secondaryText = Color(0xFF858585);
-const _softBorder = Color(0xFFE9E3DC);
-
 class UserScreen extends StatelessWidget {
   UserScreen({super.key});
 
@@ -78,7 +70,7 @@ class UserScreen extends StatelessWidget {
           },
         ),
       ),
-      backgroundColor: _warmCream,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
     );
   }
 
@@ -130,8 +122,8 @@ class _AddUserButton extends StatelessWidget {
       icon: const Icon(Icons.person_add_alt_1_outlined, size: 19),
       label: const Text('Add User'),
       style: ElevatedButton.styleFrom(
-        backgroundColor: _coffeeBrown,
-        foregroundColor: _surfaceWhite,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
@@ -189,9 +181,9 @@ class _SearchAndFilters extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _surfaceWhite,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _softBorder),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -254,8 +246,14 @@ class _SearchField extends StatelessWidget {
         controller: search.textController,
         decoration: InputDecoration(
           hintText: 'Search users...',
-          hintStyle: const TextStyle(color: _secondaryText),
-          prefixIcon: const Icon(Icons.search, size: 20, color: _coffeeBrown),
+          hintStyle: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          prefixIcon: Icon(
+            Icons.search,
+            size: 20,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           suffixIcon: search.keyword.value.isEmpty
               ? null
               : IconButton(
@@ -263,14 +261,14 @@ class _SearchField extends StatelessWidget {
                   icon: const Icon(Icons.close),
                 ),
           filled: true,
-          fillColor: _surfaceWhite,
+          fillColor: Theme.of(context).colorScheme.surface,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 12,
             vertical: 12,
           ),
-          border: _fieldBorder(),
-          enabledBorder: _fieldBorder(),
-          focusedBorder: _fieldBorder(),
+          border: _fieldBorder(context),
+          enabledBorder: _fieldBorder(context),
+          focusedBorder: _fieldBorder(context),
         ),
       ),
     );
@@ -296,24 +294,31 @@ class _FilterField extends StatelessWidget {
   Widget build(BuildContext context) {
     return InputDecorator(
       decoration: InputDecoration(
-        prefixIcon: Icon(icon, size: 19, color: _coffeeBrown),
+        prefixIcon: Icon(
+          icon,
+          size: 19,
+          color: Theme.of(context).colorScheme.primary,
+        ),
         filled: true,
-        fillColor: _surfaceWhite,
+        fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        border: _fieldBorder(),
-        enabledBorder: _fieldBorder(),
+        border: _fieldBorder(context),
+        enabledBorder: _fieldBorder(context),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
           isDense: true,
-          icon: const Icon(
+          icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: _secondaryText,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             size: 20,
           ),
-          style: const TextStyle(fontSize: 14, color: _mainText),
+          style: TextStyle(
+            fontSize: 14,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           items: options.entries
               .map(
                 (entry) => DropdownMenuItem(
@@ -354,12 +359,14 @@ class _StatePanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: _surfaceWhite,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _softBorder),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: _coffeeBrown.withValues(alpha: 0.035),
+            color: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.035),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -372,17 +379,23 @@ class _StatePanel extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: _caramel.withValues(alpha: 0.14),
+              color: Theme.of(
+                context,
+              ).colorScheme.secondary.withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 28, color: _coffeeBrown),
+            child: Icon(
+              icon,
+              size: 28,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
             title.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
-              color: _mainText,
+              color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -393,7 +406,7 @@ class _StatePanel extends StatelessWidget {
               message.tr,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: _secondaryText,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 height: 1.5,
               ),
             ),
@@ -404,9 +417,9 @@ class _StatePanel extends StatelessWidget {
   }
 }
 
-OutlineInputBorder _fieldBorder() {
+OutlineInputBorder _fieldBorder(BuildContext context) {
   return OutlineInputBorder(
     borderRadius: BorderRadius.circular(11),
-    borderSide: const BorderSide(color: _softBorder),
+    borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
   );
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:get/get.dart';
 
 class CardFeatureWidget extends StatelessWidget {
@@ -23,21 +22,20 @@ class CardFeatureWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: titleColor,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
               blurRadius: 8,
               color: Colors.black12,
               offset: const Offset(0, 3),
-            )
+            ),
           ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-
-            Icon(icon, size: 28, color: const Color(0xff35180C)),
+            Icon(icon, size: 28, color: Theme.of(context).colorScheme.primary),
 
             const SizedBox(height: 8),
 
@@ -46,25 +44,22 @@ class CardFeatureWidget extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
             ),
 
             const SizedBox(height: 4),
 
-            if(subtitle != null && subtitle!.isNotEmpty)
-            Text(
-              subtitle?.tr ?? '',
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
+            if (subtitle != null && subtitle!.isNotEmpty)
+              Text(
+                subtitle?.tr ?? '',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
           ],
         ),
       ),

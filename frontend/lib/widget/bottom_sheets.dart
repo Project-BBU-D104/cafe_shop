@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/constants/constant.dart';
 
 class AppBottomSheets {
-  static Future<T?> show<T>(
-    BuildContext context, {
-    required Widget child,
-  }) {
+  static Future<T?> show<T>(BuildContext context, {required Widget child}) {
     // Get.back() closes routes on the root navigator, so the sheet/dialog must
     // live there too when it is opened from a page inside the nested navigator.
     // Phone-sized browser viewports (device emulation, phone browsers) keep
@@ -16,7 +13,9 @@ class AppBottomSheets {
         context: context,
         useRootNavigator: true,
         builder: (_) => Dialog(
-          backgroundColor: lightColor,
+          backgroundColor: Theme.of(context).brightness == Brightness.dark
+              ? Theme.of(context).colorScheme.surface
+              : lightColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -31,14 +30,16 @@ class AppBottomSheets {
       );
     }
     return showModalBottomSheet<T>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: lightColor,
-    builder: (_) {
-      return child;
-    },
-  );
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).colorScheme.surface
+          : lightColor,
+      builder: (_) {
+        return child;
+      },
+    );
   }
 }

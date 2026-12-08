@@ -35,7 +35,7 @@ class ProductScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -76,13 +76,18 @@ class ProductScreen extends StatelessWidget {
                 if (ctr.products.isEmpty) {
                   return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
+                    children: [
                       Padding(
                         padding: EdgeInsets.all(32),
                         child: Center(
                           child: Text(
                             'No products found',
-                            style: TextStyle(fontSize: 16, color: Colors.grey),
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                       ),
@@ -236,8 +241,13 @@ class ProductScreen extends StatelessWidget {
                                           : Icons.pause_circle,
                                       size: 16,
                                       color: isAvailable
-                                          ? Colors.green.shade700
-                                          : Colors.grey,
+                                          ? (Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? Colors.green.shade300
+                                                : Colors.green.shade700)
+                                          : Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
                                     ),
                                     const SizedBox(width: 6),
                                     Text(

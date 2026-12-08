@@ -194,7 +194,10 @@ class _OrderTile extends StatelessWidget {
                 child: Text(
                   date,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -216,7 +219,9 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: tint.shade50,
+        color: (Theme.of(context).brightness == Brightness.dark
+            ? tint.shade900
+            : tint.shade50),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -224,7 +229,9 @@ class _Chip extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: tint.shade700,
+          color: (Theme.of(context).brightness == Brightness.dark
+              ? tint.shade200
+              : tint.shade700),
         ),
       ),
     );

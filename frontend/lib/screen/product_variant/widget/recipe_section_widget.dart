@@ -60,7 +60,10 @@ class RecipeSectionWidget extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   'No ingredients bound yet'.tr,
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               )
             else
@@ -105,13 +108,16 @@ class RecipeSectionWidget extends StatelessWidget {
             ),
             Text(
               '$quantity $unit',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline,
                 size: 20,
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
               ),
               visualDensity: VisualDensity.compact,
               tooltip: 'Remove'.tr,

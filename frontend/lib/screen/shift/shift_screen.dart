@@ -47,7 +47,7 @@ class ShiftScreen extends StatelessWidget {
                         ? _buildOpenShiftSection(context)
                         : _buildStartForm(context);
                   }),
-                if (ctr.canViewHistory) _buildHistorySection(),
+                if (ctr.canViewHistory) _buildHistorySection(context),
               ],
             ),
           ),
@@ -78,8 +78,11 @@ class ShiftScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.play_circle_outline,
-                        color: Colors.green, size: 20),
+                    const Icon(
+                      Icons.play_circle_outline,
+                      color: Colors.green,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Open'.tr,
@@ -91,12 +94,13 @@ class ShiftScreen extends StatelessWidget {
                     const Spacer(),
                     Text(
                       DateFormatter.formatDateTime(
-                        DateTime.tryParse((shift['started_at'] ?? '').toString())
-                            ?.toLocal(),
+                        DateTime.tryParse(
+                          (shift['started_at'] ?? '').toString(),
+                        )?.toLocal(),
                       ),
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -113,7 +117,7 @@ class ShiftScreen extends StatelessWidget {
                       notes,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -188,7 +192,9 @@ class ShiftScreen extends StatelessWidget {
       height: 45,
       child: Obx(
         () => ElevatedButton(
-          style: ElevatedButton.styleFrom(foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          ),
           onPressed: (ctr.isSaving.value || ctr.isLoading.value)
               ? null
               : () {
@@ -198,12 +204,12 @@ class ShiftScreen extends StatelessWidget {
                   }
                 },
           child: ctr.isSaving.value
-              ? const SizedBox(
+              ? SizedBox(
                   height: 22,
                   width: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                   ),
                 )
               : Text(
@@ -218,7 +224,7 @@ class ShiftScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHistorySection() {
+  Widget _buildHistorySection(BuildContext context) {
     return Obx(() {
       if (ctr.isLoadingHistory.value && ctr.shifts.isEmpty) {
         return const Padding(
@@ -238,7 +244,9 @@ class ShiftScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
                 'No shifts yet'.tr,
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             )
           else
@@ -248,7 +256,7 @@ class ShiftScreen extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: ctr.shifts.length,
               itemBuilder: (context, index) =>
-                  _buildHistoryRow(ctr.shifts[index]),
+                  _buildHistoryRow(context, ctr.shifts[index]),
             ),
           if (ctr.historyPage.value < ctr.historyLastPage.value)
             Center(
@@ -264,7 +272,7 @@ class ShiftScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildHistoryRow(Map<String, dynamic> shift) {
+  Widget _buildHistoryRow(BuildContext context, Map<String, dynamic> shift) {
     final bool isOpen = shift['ended_at'] == null;
     final String started = DateFormatter.formatDateTime(
       DateTime.tryParse((shift['started_at'] ?? '').toString())?.toLocal(),
@@ -301,7 +309,7 @@ class ShiftScreen extends StatelessWidget {
                     '${isOpen ? '' : '   ·   ${'Closing'.tr}: ${shift['closing_cash'] ?? '—'}'}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -311,7 +319,9 @@ class ShiftScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: tint.shade50,
+                color: (Theme.of(context).brightness == Brightness.dark
+                    ? tint.shade900
+                    : tint.shade50),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -319,7 +329,9 @@ class ShiftScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: tint.shade700,
+                  color: (Theme.of(context).brightness == Brightness.dark
+                      ? tint.shade200
+                      : tint.shade700),
                 ),
               ),
             ),
@@ -347,23 +359,26 @@ class ShiftScreen extends StatelessWidget {
     int maxLines = 1,
     String? Function(String?)? validator,
   }) {
-    return Obx(() => TextFormField(
-          controller: controller,
-          keyboardType: keyboardType ??
-              (maxLines == 1 && errorKey.endsWith('cash')
-                  ? const TextInputType.numberWithOptions(decimal: true)
-                  : null),
-          maxLines: maxLines,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hintText,
-            // Last 422 message for this field, if the API rejected it.
-            errorText: ctr.serverErrors[errorKey],
-            border: const OutlineInputBorder(),
-            prefixIcon: prefixIcon,
-          ),
-          onChanged: (_) => ctr.serverErrors.remove(errorKey),
-          validator: validator,
-        ));
+    return Obx(
+      () => TextFormField(
+        controller: controller,
+        keyboardType:
+            keyboardType ??
+            (maxLines == 1 && errorKey.endsWith('cash')
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : null),
+        maxLines: maxLines,
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          hintText: hintText,
+          // Last 422 message for this field, if the API rejected it.
+          errorText: ctr.serverErrors[errorKey],
+          border: const OutlineInputBorder(),
+          prefixIcon: prefixIcon,
+        ),
+        onChanged: (_) => ctr.serverErrors.remove(errorKey),
+        validator: validator,
+      ),
+    );
   }
 }

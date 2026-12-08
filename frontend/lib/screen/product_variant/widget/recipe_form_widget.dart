@@ -108,7 +108,7 @@ class RecipeFormWidget extends StatelessWidget {
                 child: Obx(
                   () => ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                     onPressed: ctr.isLoading.value
                         ? null
@@ -124,12 +124,12 @@ class RecipeFormWidget extends StatelessWidget {
                             }
                           },
                     child: ctr.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           )
                         : Text(

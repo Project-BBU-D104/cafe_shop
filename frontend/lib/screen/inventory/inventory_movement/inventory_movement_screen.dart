@@ -64,12 +64,12 @@ class InventoryMovementScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     _buildLabel('Recent Movements'.tr),
                     const SizedBox(height: 12),
-                    _buildMovementList(),
+                    _buildMovementList(context),
                   ],
                 ),
               ),
             )
-          : _buildNoAccess(),
+          : _buildNoAccess(context),
       floatingActionButton: canManage
           ? FloatingActionButton(
               tooltip: 'Record Movement'.tr,
@@ -212,7 +212,7 @@ class InventoryMovementScreen extends StatelessWidget {
               child: Obx(
                 () => ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   ),
                   onPressed: ctr.isSaving.value
                       ? null
@@ -226,12 +226,12 @@ class InventoryMovementScreen extends StatelessWidget {
                           }
                         },
                   child: ctr.isSaving.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 22,
                           width: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                           ),
                         )
                       : Row(
@@ -257,7 +257,7 @@ class InventoryMovementScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMovementList() {
+  Widget _buildMovementList(BuildContext context) {
     return Obx(() {
       if (ctr.isLoadingMovements.value && ctr.movements.isEmpty) {
         return const Padding(
@@ -271,7 +271,9 @@ class InventoryMovementScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Text(
             'No movements yet'.tr,
-            style: TextStyle(color: Colors.grey.shade600),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         );
       }
@@ -285,11 +287,18 @@ class InventoryMovementScreen extends StatelessWidget {
       }
 
       // Search covers movements returned by the API's current page.
-      return Column(children: movements.map(_buildMovementRow).toList());
+      return Column(
+        children: movements
+            .map((movement) => _buildMovementRow(context, movement))
+            .toList(),
+      );
     });
   }
 
-  Widget _buildMovementRow(Map<String, dynamic> movement) {
+  Widget _buildMovementRow(
+    BuildContext context,
+    Map<String, dynamic> movement,
+  ) {
     final String type = (movement['type'] ?? '').toString();
     final dynamic ingredient = movement['ingredient'];
 
@@ -325,10 +334,18 @@ class InventoryMovementScreen extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: tint.shade50,
+                color: (Theme.of(context).brightness == Brightness.dark
+                    ? tint.shade900
+                    : tint.shade50),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(_typeIcon(type), color: tint.shade700, size: 22),
+              child: Icon(
+                _typeIcon(type),
+                color: (Theme.of(context).brightness == Brightness.dark
+                    ? tint.shade200
+                    : tint.shade700),
+                size: 22,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -351,7 +368,10 @@ class InventoryMovementScreen extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: tint.shade50,
+                          color:
+                              (Theme.of(context).brightness == Brightness.dark
+                              ? tint.shade900
+                              : tint.shade50),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -359,7 +379,10 @@ class InventoryMovementScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: tint.shade700,
+                            color:
+                                (Theme.of(context).brightness == Brightness.dark
+                                ? tint.shade200
+                                : tint.shade700),
                           ),
                         ),
                       ),
@@ -370,7 +393,9 @@ class InventoryMovementScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey.shade600,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -385,7 +410,7 @@ class InventoryMovementScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade500,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -397,7 +422,9 @@ class InventoryMovementScreen extends StatelessWidget {
               '$signedQuantity $unit'.trim(),
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: tint.shade700,
+                color: (Theme.of(context).brightness == Brightness.dark
+                    ? tint.shade200
+                    : tint.shade700),
               ),
             ),
           ],
@@ -474,13 +501,16 @@ class InventoryMovementScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildNoAccess() {
+  Widget _buildNoAccess(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Text(
           'You do not have access to inventory movements'.tr,
-          style: const TextStyle(fontSize: 16, color: Colors.grey),
+          style: TextStyle(
+            fontSize: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

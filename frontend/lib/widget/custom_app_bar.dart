@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:get/get.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -8,8 +7,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   final VoidCallback? onBack;
   final List<Widget>? actions;
-  final bool centerTitle ;
-   final VoidCallback? onRefresh;
+  final bool centerTitle;
+  final VoidCallback? onRefresh;
   final bool showRefresh;
 
   const CustomAppBar({
@@ -26,7 +25,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: titleColor,
+      backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
       elevation: 0,
       centerTitle: false,
       scrolledUnderElevation: 0,
@@ -36,7 +35,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           ? IconButton(
               icon: Icon(
                 CupertinoIcons.back,
-                color: darkColor,
+                color: Theme.of(context).appBarTheme.foregroundColor,
               ),
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             )
@@ -45,7 +44,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(
         title.tr,
         style: TextStyle(
-          color: darkColor,
+          color: Theme.of(context).appBarTheme.foregroundColor,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
@@ -56,7 +55,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             tooltip: 'Refresh',
             icon: Icon(
               Icons.refresh,
-              color: darkColor,
+              color: Theme.of(context).appBarTheme.foregroundColor,
             ),
             onPressed: onRefresh,
           ),

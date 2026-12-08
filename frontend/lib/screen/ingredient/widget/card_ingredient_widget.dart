@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,11 +15,9 @@ class CardIngredientWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String name =
-        (ingredient['name'] ?? '').toString();
+    final String name = (ingredient['name'] ?? '').toString();
 
-    final String unit =
-        (ingredient['unit'] ?? '').toString();
+    final String unit = (ingredient['unit'] ?? '').toString();
 
     final String currentStock =
         (ingredient['current_stock'] ?? ingredient['currentStock'] ?? '0')
@@ -56,9 +53,7 @@ class CardIngredientWidget extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -68,12 +63,12 @@ class CardIngredientWidget extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFEEE8),
+                color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 Icons.inventory_2_outlined,
-                color: const Color(0xff35180C),
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
                 size: 26,
               ),
             ),
@@ -96,7 +91,7 @@ class CardIngredientWidget extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.grey.shade600,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -112,8 +107,12 @@ class CardIngredientWidget extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isActive
-                              ? Colors.green.shade50
-                              : Colors.red.shade50,
+                              ? (Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.green.shade900
+                                    : Colors.green.shade50)
+                              : (Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.red.shade900
+                                    : Colors.red.shade50),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -122,8 +121,14 @@ class CardIngredientWidget extends StatelessWidget {
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: isActive
-                                ? Colors.green.shade700
-                                : Colors.red.shade700,
+                                ? (Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.green.shade200
+                                      : Colors.green.shade700)
+                                : (Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.red.shade200
+                                      : Colors.red.shade700),
                           ),
                         ),
                       ),
@@ -134,7 +139,10 @@ class CardIngredientWidget extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
+                            color:
+                                (Theme.of(context).brightness == Brightness.dark
+                                ? Colors.orange.shade900
+                                : Colors.orange.shade50),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -142,7 +150,11 @@ class CardIngredientWidget extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Colors.orange.shade700,
+                              color:
+                                  (Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? Colors.orange.shade200
+                                  : Colors.orange.shade700),
                             ),
                           ),
                         ),
@@ -152,7 +164,7 @@ class CardIngredientWidget extends StatelessWidget {
                             : 'Cost: $costValue / $unit',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade500,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -187,15 +199,17 @@ class CardIngredientWidget extends StatelessWidget {
                       value: 'delete',
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.delete_outline,
                             size: 20,
-                            color: Colors.red,
+                            color: Theme.of(context).colorScheme.error,
                           ),
                           const SizedBox(width: 10),
                           Text(
                             'Delete'.tr,
-                            style: const TextStyle(color: Colors.red),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ],
                       ),

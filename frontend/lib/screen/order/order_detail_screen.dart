@@ -244,15 +244,29 @@ class _Header extends StatelessWidget {
           children: [
             _StatusBadge(
               label: status.replaceAll('_', ' ').tr,
-              color: tint.shade700,
-              background: tint.shade50,
+              color: (Theme.of(context).brightness == Brightness.dark
+                  ? tint.shade200
+                  : tint.shade700),
+              background: (Theme.of(context).brightness == Brightness.dark
+                  ? tint.shade900
+                  : tint.shade50),
             ),
             _StatusBadge(
               label: paid ? 'Paid'.tr : 'Unpaid'.tr,
-              color: paid ? const Color(0xFF32734B) : Colors.orange.shade800,
+              color: paid
+                  ? (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.green.shade200
+                        : const Color(0xFF32734B))
+                  : (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.orange.shade200
+                        : Colors.orange.shade800),
               background: paid
-                  ? const Color(0xFFEAF5ED)
-                  : Colors.orange.shade50,
+                  ? (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.green.shade900
+                        : const Color(0xFFEAF5ED))
+                  : (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.orange.shade900
+                        : Colors.orange.shade50),
             ),
           ],
         ),
@@ -262,19 +276,23 @@ class _Header extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(
-              (order['type'] ?? '').toString().replaceAll('_', ' ').tr,
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: Text(
-              date,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Expanded(
+              child: Text(
+                (order['type'] ?? '').toString().replaceAll('_', ' ').tr,
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
-            )),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                date,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ],
         ),
       ],
@@ -505,7 +523,9 @@ class _Actions extends StatelessWidget {
                     ),
               icon: const Icon(Icons.cancel_outlined),
               label: Text('Cancel Order'.tr),
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
             ),
         ],
       );
@@ -566,7 +586,10 @@ class _PaymentSheetState extends State<_PaymentSheet> {
               const SizedBox(height: 4),
               Text(
                 'The full total is always charged.'.tr,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(

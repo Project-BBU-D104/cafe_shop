@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:get/get.dart';
 import 'package:frontend/controllers/search_feature_controller.dart';
 
@@ -18,7 +17,7 @@ class SearchFeatureWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: whiteColor, // background color
+        color: Theme.of(context).colorScheme.surface, // background color
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(

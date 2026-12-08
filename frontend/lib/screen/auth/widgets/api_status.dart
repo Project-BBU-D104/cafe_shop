@@ -11,8 +11,8 @@ class ApiStatus extends StatelessWidget {
         Container(
           width: 5,
           height: 5,
-          decoration: const BoxDecoration(
-            color: Color(0xFF9A4D21),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary,
             shape: BoxShape.circle,
           ),
         ),
@@ -23,7 +23,7 @@ class ApiStatus extends StatelessWidget {
           "Laravel API Connected  ·  v1.2",
           style: TextStyle(
             fontSize: 8,
-            color: Colors.grey.shade600,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide SearchController;
-import 'package:frontend/constants/constant.dart';
 import 'package:get/get.dart';
 import 'package:frontend/controllers/search_controller.dart';
 
@@ -15,7 +14,7 @@ class SearchWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: whiteColor,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(

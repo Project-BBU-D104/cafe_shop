@@ -33,8 +33,8 @@ class _EditProductWidgetState extends State<EditProductWidget> {
   void initState() {
     super.initState();
     _nameController.text = (widget.product['name'] ?? '').toString();
-    _descriptionController.text =
-        (widget.product['description'] ?? '').toString();
+    _descriptionController.text = (widget.product['description'] ?? '')
+        .toString();
     _categoryId = int.tryParse(
       '${widget.product['categoryId'] ?? widget.product['category_id'] ?? ''}',
     );
@@ -52,7 +52,10 @@ class _EditProductWidgetState extends State<EditProductWidget> {
       }
     } catch (_) {
       if (mounted) {
-        ToastWidget.show(message: 'Failed to load categories', type: ToastType.error);
+        ToastWidget.show(
+          message: 'Failed to load categories',
+          type: ToastType.error,
+        );
       }
     } finally {
       if (mounted) setState(() => _loadingCategories = false);
@@ -77,7 +80,10 @@ class _EditProductWidgetState extends State<EditProductWidget> {
       if (mounted) Navigator.of(context).pop();
       ToastWidget.show(message: 'Product updated successfully');
     } catch (e) {
-      ToastWidget.show(message: 'Failed to update product: $e', type: ToastType.error);
+      ToastWidget.show(
+        message: 'Failed to update product: $e',
+        type: ToastType.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -102,7 +108,7 @@ class _EditProductWidgetState extends State<EditProductWidget> {
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.5),
     );
-    final fieldFill = const Color(0xFFFFF8F2);
+    final fieldFill = theme.colorScheme.surfaceContainerHighest;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 16, viewInsets.bottom + 24),
       child: SingleChildScrollView(
@@ -112,109 +118,110 @@ class _EditProductWidgetState extends State<EditProductWidget> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                  Padding(
-                    padding: EdgeInsets.zero,
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFE9D8),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(
-                            Icons.edit_outlined,
-                            color: Color(0xFF8B5E3C),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Edit Product'.tr,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF34271F),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Update your product information.'.tr,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Close'.tr,
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _nameField(border, focusedBorder, fieldFill),
-                            const SizedBox(height: 12),
-                            _categoryField(border, focusedBorder, fieldFill),
-                            const SizedBox(height: 12),
-                            _fieldLabel(context, 'Description'.tr),
-                            const SizedBox(height: 6),
-                            TextFormField(
-                              controller: _descriptionController,
-                              minLines: 3,
-                              maxLines: 4,
-                              textInputAction: TextInputAction.newline,
-                              decoration: _decoration(
-                                hint: 'Add details about this product'.tr,
-                                border: border,
-                                focusedBorder: focusedBorder,
-                                fill: fieldFill,
-                                icon: Icons.notes_rounded,
-                              ).copyWith(alignLabelWithHint: true),
-                            ),
-                          ],
-                  ),
-                  const SizedBox(height: 15),
-                  Padding(
-                    padding: EdgeInsets.zero,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          foregroundColor: const Color(0xFF102A43),
-                          backgroundColor: const Color(0xFF90CAF9),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed:
-                            _saving || _loadingCategories || _categories.isEmpty
-                            ? null
-                            : _save,
-                        child: _saving
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(
-                          'Update Product'.tr,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+              Padding(
+                padding: EdgeInsets.zero,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        color: theme.colorScheme.onPrimaryContainer,
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Edit Product'.tr,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Update your product information.'.tr,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close'.tr,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _nameField(border, focusedBorder, fieldFill),
+                  const SizedBox(height: 12),
+                  _categoryField(border, focusedBorder, fieldFill),
+                  const SizedBox(height: 12),
+                  _fieldLabel(context, 'Description'.tr),
+                  const SizedBox(height: 6),
+                  TextFormField(
+                    controller: _descriptionController,
+                    minLines: 3,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.newline,
+                    decoration: _decoration(
+                      hint: 'Add details about this product'.tr,
+                      border: border,
+                      focusedBorder: focusedBorder,
+                      fill: fieldFill,
+                      icon: Icons.notes_rounded,
+                    ).copyWith(alignLabelWithHint: true),
                   ),
+                ],
+              ),
+              const SizedBox(height: 15),
+              Padding(
+                padding: EdgeInsets.zero,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: theme.colorScheme.onPrimary,
+                      backgroundColor: theme.colorScheme.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed:
+                        _saving || _loadingCategories || _categories.isEmpty
+                        ? null
+                        : _save,
+                    child: _saving
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            'Update Product'.tr,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -267,7 +274,7 @@ class _EditProductWidgetState extends State<EditProductWidget> {
           )
         else
           DropdownButtonFormField<int>(
-            value: _categoryId,
+            initialValue: _categoryId,
             isExpanded: true,
             decoration: _decoration(
               hint: 'Select a category'.tr,
@@ -276,19 +283,21 @@ class _EditProductWidgetState extends State<EditProductWidget> {
               fill: fill,
               icon: Icons.category_outlined,
             ),
-            items: _categories.map((category) {
-              final id = int.tryParse('${category['id']}');
-              return DropdownMenuItem<int>(
-                value: id,
-                child: Text(
-                  '${category['name'] ?? ''}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            }).where((item) => item.value != null).toList(),
+            items: _categories
+                .map((category) {
+                  final id = int.tryParse('${category['id']}');
+                  return DropdownMenuItem<int>(
+                    value: id,
+                    child: Text(
+                      '${category['name'] ?? ''}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                })
+                .where((item) => item.value != null)
+                .toList(),
             onChanged: (value) => setState(() => _categoryId = value),
-            validator: (value) =>
-                value == null ? 'Select a category'.tr : null,
+            validator: (value) => value == null ? 'Select a category'.tr : null,
           ),
       ],
     );
@@ -298,7 +307,7 @@ class _EditProductWidgetState extends State<EditProductWidget> {
     text,
     style: Theme.of(context).textTheme.labelLarge?.copyWith(
       fontWeight: FontWeight.w700,
-      color: const Color(0xFF34271F),
+      color: Theme.of(context).colorScheme.onSurface,
     ),
   );
 

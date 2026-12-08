@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:frontend/controllers/theme_controller.dart';
 import 'package:frontend/controllers/font_size_controller.dart';
 import 'package:frontend/widget/dailog_select_language_widget.dart';
@@ -13,7 +12,7 @@ class SettingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: titleColor,
+      color: Theme.of(context).colorScheme.surface,
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -134,7 +133,9 @@ Widget cardInfo({
       decoration: BoxDecoration(
         color: Theme.of(Get.context!).cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xffEADDD6)),
+        border: Border.all(
+          color: Theme.of(Get.context!).colorScheme.outlineVariant,
+        ),
       ),
       child: Row(
         children: [

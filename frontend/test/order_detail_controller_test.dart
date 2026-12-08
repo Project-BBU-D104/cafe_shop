@@ -60,10 +60,10 @@ void main() {
   });
 
   Map<String, dynamic> order(String status, String paymentStatus) => {
-        'id': 1,
-        'status': status,
-        'payment_status': paymentStatus,
-      };
+    'id': 1,
+    'status': status,
+    'payment_status': paymentStatus,
+  };
 
   // Predicates mirror the server state machine: pending → preparing|cancelled,
   // preparing → completed|cancelled; paid can't cancel; cancelled can't pay.
@@ -134,7 +134,9 @@ void main() {
     expect(find.text('DETAIL'), findsNothing);
     expect(find.text('LIST'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 4)); // let the success toast expire
+    await tester.pump(
+      const Duration(seconds: 4),
+    ); // let the success toast expire
     await tester.pumpAndSettle();
   });
 
@@ -157,8 +159,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('paying from the real sheet closes it and the detail once',
-      (tester) async {
+  testWidgets('paying from the real sheet closes it and the detail once', (
+    tester,
+  ) async {
     final fake = _FakeOrderService();
     final ctr = OrderDetailController(1, service: fake);
     await ctr.loadDetail();
@@ -180,7 +183,11 @@ void main() {
     Get.nestedKey(1)!.currentState!.pushNamed('/detail');
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Record Payment'));
+    await tester.scrollUntilVisible(
+      find.text('Record Payment'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Record Payment'));
     await tester.pumpAndSettle();
     expect(find.text('Pay'), findsOneWidget);
@@ -194,7 +201,9 @@ void main() {
     expect(find.text('Record Payment'), findsNothing);
     expect(find.text('LIST'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 4)); // let the success toast expire
+    await tester.pump(
+      const Duration(seconds: 4),
+    ); // let the success toast expire
     await tester.pumpAndSettle();
   });
 }

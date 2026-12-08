@@ -44,9 +44,11 @@ class IngredientScreen extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'You do not have access to ingredients'.tr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
-                            color: Colors.grey,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -62,12 +64,17 @@ class IngredientScreen extends StatelessWidget {
                   }
 
                   if (ingCtr.ingredientsList.isEmpty) {
-                    return const Padding(
+                    return Padding(
                       padding: EdgeInsets.all(32),
                       child: Center(
                         child: Text(
                           'No ingredients found',
-                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     );

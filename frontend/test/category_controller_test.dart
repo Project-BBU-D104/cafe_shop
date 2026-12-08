@@ -200,8 +200,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(description), findsOneWidget);
-    expect(find.text('Category ID'), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('Sort Order'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     expect(find.text('Last Updated'), findsOneWidget);
     // timestamps must render in device-local time, not raw UTC
     expect(

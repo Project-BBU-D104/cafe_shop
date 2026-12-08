@@ -6,12 +6,15 @@ class LandingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF9F7),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFFFF9F7), Colors.white],
+            colors: [
+              Theme.of(context).scaffoldBackgroundColor,
+              Theme.of(context).colorScheme.surface,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -45,55 +48,61 @@ class LandingScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               // ================= APP NAME =================
-              const Text(
+              Text(
                 "Roast & Brew",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF35180C),
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
 
               const SizedBox(height: 8),
 
               // ================= SUBTITLE =================
-              const Text(
+              Text(
                 "ប្រព័ន្ធគ្រប់គ្រងការលក់កាហ្វេ",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF5D4037),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
 
               const SizedBox(height: 8),
 
               // ================= DESCRIPTION =================
-              const Text(
+              Text(
                 "Coffee Sales Management System",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
 
               const SizedBox(height: 25),
 
               // ================= LOADING =================
-              const SizedBox(
+              SizedBox(
                 width: 25,
                 height: 25,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: Color(0xFF35180C),
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
 
               const SizedBox(height: 12),
 
-              const Text(
+              Text(
                 "កំពុងរៀបចំប្រព័ន្ធលក់កាហ្វេ...",
-                style: TextStyle(fontSize: 11, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),

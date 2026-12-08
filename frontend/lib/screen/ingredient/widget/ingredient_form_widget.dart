@@ -103,8 +103,9 @@ class IngredientFormWidget extends StatelessWidget {
                   errorKey: 'current_stock',
                   controller: ctr.currentStockController,
                   hintText: 'Enter Current Stock'.tr,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   prefixIcon: const Icon(Icons.inventory_outlined),
                   validator: _validateAmount,
                 ),
@@ -117,8 +118,9 @@ class IngredientFormWidget extends StatelessWidget {
                 errorKey: 'minimum_stock',
                 controller: ctr.minimumStockController,
                 hintText: 'Enter Minimum Stock'.tr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 prefixIcon: const Icon(Icons.warning_amber_rounded),
                 validator: _validateAmount,
               ),
@@ -131,8 +133,9 @@ class IngredientFormWidget extends StatelessWidget {
                 errorKey: 'cost_per_unit',
                 controller: ctr.costPerUnitController,
                 hintText: 'Enter Cost per Unit'.tr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 prefixIcon: const Icon(Icons.attach_money),
                 validator: _validateAmount,
               ),
@@ -165,7 +168,7 @@ class IngredientFormWidget extends StatelessWidget {
                 child: Obx(
                   () => ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                     onPressed: ctr.isLoading.value
                         ? null
@@ -176,12 +179,12 @@ class IngredientFormWidget extends StatelessWidget {
                             }
                           },
                     child: ctr.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           )
                         : Text(
@@ -204,10 +207,7 @@ class IngredientFormWidget extends StatelessWidget {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontWeight: FontWeight.w600,
-        fontSize: 16,
-      ),
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
     );
   }
 
@@ -236,19 +236,21 @@ class IngredientFormWidget extends StatelessWidget {
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
-    return Obx(() => TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hintText,
-            // Last 422 message for this field, if the API rejected it.
-            errorText: ctr.serverErrors[errorKey],
-            border: const OutlineInputBorder(),
-            prefixIcon: prefixIcon,
-          ),
-          onChanged: (_) => ctr.serverErrors.remove(errorKey),
-          validator: validator,
-        ));
+    return Obx(
+      () => TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          hintText: hintText,
+          // Last 422 message for this field, if the API rejected it.
+          errorText: ctr.serverErrors[errorKey],
+          border: const OutlineInputBorder(),
+          prefixIcon: prefixIcon,
+        ),
+        onChanged: (_) => ctr.serverErrors.remove(errorKey),
+        validator: validator,
+      ),
+    );
   }
 }

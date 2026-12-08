@@ -1,63 +1,47 @@
 import 'package:flutter/material.dart';
 
-class LoginHeader
-    extends
-        StatelessWidget {
-  const LoginHeader({
-    super.key,
-  });
+class LoginHeader extends StatelessWidget {
+  const LoginHeader({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Column(
       children: [
         // Logo
         Container(
           width: 48,
           height: 48,
-          decoration: const BoxDecoration(
-            color: Color(
-              0xFFFFEEE8,
-            ),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primaryContainer,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.coffee_outlined,
-            color: Color(
-              0xFF35180C,
-            ),
+            color: Theme.of(context).colorScheme.primary,
             size: 26,
           ),
         ),
 
-        const SizedBox(
-          height: 10,
-        ),
+        const SizedBox(height: 10),
 
         // App Name
-        const Text(
+        Text(
           "Roast & Brew",
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(
-              0xFF24130C,
-            ),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
 
-        const SizedBox(
-          height: 2,
-        ),
+        const SizedBox(height: 2),
 
         // Subtitle
         Text(
           "Sign in to POS",
           style: TextStyle(
             fontSize: 10,
-            color: Colors.grey,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],

@@ -459,10 +459,14 @@ class _CategoryStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = isActive
-        ? const Color(0xFF287A4B)
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? Colors.green.shade200
+              : const Color(0xFF287A4B))
         : theme.colorScheme.onSurfaceVariant;
     final background = isActive
-        ? const Color(0xFFEAF5EE)
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? Colors.green.shade900
+              : const Color(0xFFEAF5EE))
         : theme.colorScheme.surfaceContainerHighest;
 
     return Container(

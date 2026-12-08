@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:frontend/controllers/cart_controller.dart';
 import 'package:frontend/controllers/home_controller.dart';
 import 'package:get/get.dart';
@@ -27,7 +26,7 @@ class HomeScreen extends StatelessWidget {
             if (!isMobile)
               Obx(() {
                 return NavigationRail(
-                  backgroundColor: titleColor,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   selectedIndex: controller.selectedIndex.value,
                   onDestinationSelected: controller.onTabChanged,
                   labelType: NavigationRailLabelType.all,
@@ -92,11 +91,10 @@ class HomeScreen extends StatelessWidget {
           ? Obx(() {
               return NavigationBar(
                 height: 60,
-                backgroundColor: titleColor,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 selectedIndex: controller.selectedIndex.value,
                 onDestinationSelected: controller.onTabChanged,
-                labelBehavior:
-                    NavigationDestinationLabelBehavior.alwaysHide,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
                 destinations: [
                   NavigationDestination(
                     icon: const Icon(Icons.home_outlined),

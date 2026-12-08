@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:frontend/controllers/profile_controller.dart';
 import 'package:frontend/screen/profile/widget/card_personal_info_widget.dart';
 import 'package:frontend/screen/profile/widget/card_profile_widget.dart';
@@ -23,39 +22,38 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 CardProfileWidget(),
 
-                SizedBox(height: 10,),
-                
+                SizedBox(height: 10),
+
                 CardPersonalInfoWidget(),
 
-                SizedBox(height: 10,),
+                SizedBox(height: 10),
 
                 SettingWidget(),
-                
 
-                SizedBox(height: 10,),
+                SizedBox(height: 10),
                 SizedBox(
                   height: 50,
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.logout),
-                    onPressed: (){
+                    onPressed: () {
                       ctr.onLogoutPress();
                     },
                     label: Text("Logout".tr),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: dangerColor,
-                      foregroundColor: titleColor,
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      foregroundColor: Theme.of(context).colorScheme.onError,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
                       ),
                     ),
                   ),
                 ),
-                SizedBox(height: 10,),
+                SizedBox(height: 10),
               ],
             ),
-          )
-        )
+          ),
+        ),
       ),
     );
   }

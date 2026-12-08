@@ -1,6 +1,5 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
-import 'package:frontend/constants/constant.dart';
 import 'package:frontend/controllers/language_controller.dart';
 import 'package:get/get.dart';
 
@@ -12,31 +11,26 @@ class DialogSelectLanguageWidget extends StatelessWidget {
     final languageController = Get.find<LanguageController>();
 
     return Dialog(
-      backgroundColor: titleColor,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Obx(
         () => Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.language_rounded,
                 size: 50,
-                color: Color(0xff35180C),
+                color: Theme.of(context).colorScheme.primary,
               ),
 
               const SizedBox(height: 12),
 
-               Text(
+              Text(
                 "Select Language".tr,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 6),
@@ -45,18 +39,18 @@ class DialogSelectLanguageWidget extends StatelessWidget {
                 "Choose your preferred language".tr,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
 
               const SizedBox(height: 25),
 
               _languageTile(
+                context: context,
                 countryCode: "KH",
                 title: "ខ្មែរ",
                 subtitle: "Khmer",
-                selected:
-                    languageController.locale.value.languageCode == "km",
+                selected: languageController.locale.value.languageCode == "km",
                 onTap: () {
                   languageController.changeLanguage("km");
                   Get.back();
@@ -66,17 +60,16 @@ class DialogSelectLanguageWidget extends StatelessWidget {
               const SizedBox(height: 15),
 
               _languageTile(
+                context: context,
                 countryCode: "US",
                 title: "English",
                 subtitle: "United States",
-                selected:
-                    languageController.locale.value.languageCode == "en",
+                selected: languageController.locale.value.languageCode == "en",
                 onTap: () {
                   languageController.changeLanguage("en");
                   Get.back();
                 },
               ),
- 
             ],
           ),
         ),
@@ -85,6 +78,7 @@ class DialogSelectLanguageWidget extends StatelessWidget {
   }
 
   Widget _languageTile({
+    required BuildContext context,
     required String countryCode,
     required String title,
     required String subtitle,
@@ -99,13 +93,13 @@ class DialogSelectLanguageWidget extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFFFFF0EB)
-              : Colors.grey.shade100,
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected
-                ? const Color(0xff35180C)
-                : Colors.grey.shade300,
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outlineVariant,
             width: selected ? 2 : 1,
           ),
         ),
@@ -135,7 +129,7 @@ class DialogSelectLanguageWidget extends StatelessWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.grey.shade600,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -145,19 +139,16 @@ class DialogSelectLanguageWidget extends StatelessWidget {
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
               child: selected
-                  ? const CircleAvatar(
+                  ? CircleAvatar(
                       radius: 13,
-                      backgroundColor: Color(0xff35180C),
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       child: Icon(
                         Icons.check,
                         size: 18,
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     )
-                  : const SizedBox(
-                      width: 26,
-                      height: 26,
-                    ),
+                  : const SizedBox(width: 26, height: 26),
             ),
           ],
         ),

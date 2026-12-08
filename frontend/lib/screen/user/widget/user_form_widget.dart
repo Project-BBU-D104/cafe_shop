@@ -72,10 +72,13 @@ class UserFormWidget extends StatelessWidget {
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: Text(
-                            'The account was already created. Only the staff details below will be saved.'.tr,
+                            'The account was already created. Only the staff details below will be saved.'
+                                .tr,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey.shade600,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         )
@@ -147,7 +150,7 @@ class UserFormWidget extends StatelessWidget {
                 _buildRoleDropdown(),
                 const SizedBox(height: 12),
               ] else
-                _buildAccountSummary(),
+                _buildAccountSummary(context),
 
               if (!_isAttach) ...[
                 _buildLabel('Phone'.tr),
@@ -200,8 +203,9 @@ class UserFormWidget extends StatelessWidget {
                 errorKey: 'hourly_rate',
                 controller: ctr.hourlyRateController,
                 hintText: 'Optional'.tr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 prefixIcon: const Icon(Icons.attach_money),
                 validator: _validateAmount,
               ),
@@ -233,7 +237,7 @@ class UserFormWidget extends StatelessWidget {
                 child: Obx(
                   () => ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                     onPressed: ctr.isLoading.value
                         ? null
@@ -244,12 +248,12 @@ class UserFormWidget extends StatelessWidget {
                             }
                           },
                     child: ctr.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           )
                         : Text(
@@ -271,7 +275,7 @@ class UserFormWidget extends StatelessWidget {
 
   // Edit mode: the API cannot change email or role, so show them read-only
   // instead of rendering fields that would silently do nothing.
-  Widget _buildAccountSummary() {
+  Widget _buildAccountSummary(BuildContext context) {
     final email = ctr.emailController.text.isEmpty
         ? 'No email'.tr
         : ctr.emailController.text;
@@ -281,7 +285,7 @@ class UserFormWidget extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -294,7 +298,10 @@ class UserFormWidget extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Email and role cannot be changed.'.tr,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -396,8 +403,10 @@ class UserFormWidget extends StatelessWidget {
     );
 
     if (picked != null) {
-      ctr.hireDateController.text =
-          DateFormatter.formatDate(picked, pattern: 'yyyy-MM-dd');
+      ctr.hireDateController.text = DateFormatter.formatDate(
+        picked,
+        pattern: 'yyyy-MM-dd',
+      );
       ctr.serverErrors.remove('hire_date');
     }
   }
@@ -405,10 +414,7 @@ class UserFormWidget extends StatelessWidget {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontWeight: FontWeight.w600,
-        fontSize: 16,
-      ),
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
     );
   }
 
@@ -439,21 +445,23 @@ class UserFormWidget extends StatelessWidget {
     bool freezeOnAccountCreated = false,
     String? Function(String?)? validator,
   }) {
-    return Obx(() => TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          obscureText: obscureText,
-          enabled: !(freezeOnAccountCreated && ctr.accountCreated.value),
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hintText,
-            // Last 422 message for this field, if the API rejected it.
-            errorText: ctr.serverErrors[errorKey],
-            border: const OutlineInputBorder(),
-            prefixIcon: prefixIcon,
-          ),
-          onChanged: (_) => ctr.serverErrors.remove(errorKey),
-          validator: validator,
-        ));
+    return Obx(
+      () => TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        enabled: !(freezeOnAccountCreated && ctr.accountCreated.value),
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          hintText: hintText,
+          // Last 422 message for this field, if the API rejected it.
+          errorText: ctr.serverErrors[errorKey],
+          border: const OutlineInputBorder(),
+          prefixIcon: prefixIcon,
+        ),
+        onChanged: (_) => ctr.serverErrors.remove(errorKey),
+        validator: validator,
+      ),
+    );
   }
 }

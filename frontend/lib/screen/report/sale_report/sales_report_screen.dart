@@ -119,7 +119,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   Widget sectionTitle(String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xff35180C)),
+        Icon(icon, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -226,7 +226,10 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
           children: [
             Text(
               title,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 6),
             FittedBox(
@@ -346,7 +349,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Icon(icon, size: 40, color: const Color(0xff6F4E37)),
+            Icon(icon, size: 40, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
           ],
@@ -362,7 +365,11 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            const Icon(Icons.error_outline, size: 40, color: Color(0xff9A4D21)),
+            Icon(
+              Icons.error_outline,
+              size: 40,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: 12),
             Text(
               'Could not load the sales report'.tr,

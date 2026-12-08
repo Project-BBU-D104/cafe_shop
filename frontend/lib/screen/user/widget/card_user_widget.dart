@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-const _coffeeBrown = Color(0xFF5C4033);
-const _caramel = Color(0xFFC58B50);
-const _softBorder = Color(0xFFE9E3DC);
-
 /// The API sends real booleans; the string forms cover cached/legacy payloads.
 bool staffIsActive(dynamic value) =>
     value == true || value == 1 || value == '1' || value == 'true';
@@ -53,12 +49,14 @@ class CardUserWidget extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _softBorder),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: _coffeeBrown.withValues(alpha: 0.035),
+            color: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.035),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -71,12 +69,14 @@ class CardUserWidget extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: _caramel.withValues(alpha: 0.14),
+              color: Theme.of(
+                context,
+              ).colorScheme.secondary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.person_outline_rounded,
-              color: _coffeeBrown,
+              color: Theme.of(context).colorScheme.primary,
               size: 26,
             ),
           ),
@@ -97,14 +97,20 @@ class CardUserWidget extends StatelessWidget {
                   email.isEmpty ? role : '$email · $role',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   profileLine,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -119,8 +125,12 @@ class CardUserWidget extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isActive
-                            ? Colors.green.shade50
-                            : Colors.red.shade50,
+                            ? (Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.green.shade900
+                                  : Colors.green.shade50)
+                            : (Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.red.shade900
+                                  : Colors.red.shade50),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -129,8 +139,12 @@ class CardUserWidget extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: isActive
-                              ? Colors.green.shade700
-                              : Colors.red.shade700,
+                              ? (Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.green.shade200
+                                    : Colors.green.shade700)
+                              : (Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.red.shade200
+                                    : Colors.red.shade700),
                         ),
                       ),
                     ),
@@ -140,15 +154,17 @@ class CardUserWidget extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _caramel.withValues(alpha: 0.14),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.secondary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         role.isEmpty ? '-' : role,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: _coffeeBrown,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
@@ -217,11 +233,15 @@ class StaffActionsMenu extends StatelessWidget {
             value: 'delete',
             child: Row(
               children: [
-                const Icon(Icons.person_off_outlined, size: 20, color: Colors.red),
+                Icon(
+                  Icons.person_off_outlined,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 const SizedBox(width: 10),
                 Text(
                   'Deactivate'.tr,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
             ),

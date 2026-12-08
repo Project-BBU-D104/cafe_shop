@@ -1,65 +1,48 @@
 import 'package:flutter/material.dart';
 
-class EmailField
-    extends
-        StatelessWidget {
+class EmailField extends StatelessWidget {
   final TextEditingController controller;
 
-  const EmailField({
-    super.key,
-    required this.controller,
-  });
+  const EmailField({super.key, required this.controller});
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           "Email Address",
           style: TextStyle(
             fontSize: 8,
             fontWeight: FontWeight.w500,
-            color: Color(
-              0xFF24130C,
-            ),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
 
-        const SizedBox(
-          height: 5,
-        ),
+        const SizedBox(height: 5),
 
         TextField(
           controller: controller,
           keyboardType: TextInputType.emailAddress,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: Color(
-              0xFF3D2A23,
-            ),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: "cashier@roastbrew.com",
             hintStyle: TextStyle(
               fontSize: 11,
-              color: Colors.grey.shade600,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
 
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.alternate_email,
               size: 15,
-              color: Color(
-                0xFF35180C,
-              ),
+              color: Theme.of(context).colorScheme.primary,
             ),
 
             filled: true,
-            fillColor: const Color(
-              0xFFFFF0EB,
-            ),
+            fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
 
             contentPadding: const EdgeInsets.symmetric(
               vertical: 0,
@@ -67,27 +50,19 @@ class EmailField
             ),
 
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                20,
-              ),
+              borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none,
             ),
 
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                20,
-              ),
+              borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none,
             ),
 
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                20,
-              ),
-              borderSide: const BorderSide(
-                color: Color(
-                  0xFF35180C,
-                ),
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
                 width: 1,
               ),
             ),

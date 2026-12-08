@@ -45,21 +45,19 @@ class SelectProductWidget extends StatelessWidget {
             if (ctr.isLoading.value && ctr.productsForSelect.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(32),
-                child: Center(
-                  child: CircularProgressIndicator(),
-                ),
+                child: Center(child: CircularProgressIndicator()),
               );
             }
 
             if (ctr.productsForSelect.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.all(32),
                 child: Center(
                   child: Text(
                     'No products found',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -75,8 +73,9 @@ class SelectProductWidget extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final product = ctr.productsForSelect[index];
 
-                  final bool isAvailable =
-                      asBool(product['isAvailable'] ?? product['is_available']);
+                  final bool isAvailable = asBool(
+                    product['isAvailable'] ?? product['is_available'],
+                  );
 
                   return ListTile(
                     title: Text((product['name'] ?? '').toString()),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/constants/constant.dart';
 
 class ConfirmDialogWidget extends StatelessWidget {
   final String title;
@@ -57,8 +56,10 @@ class ConfirmDialogWidget extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        foregroundColor: titleColor,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onPrimary,
                       ),
                       onPressed: onCancel,
                       child: Text(cancelText),
@@ -70,8 +71,8 @@ class ConfirmDialogWidget extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         // Every caller of this dialog is a destructive action
                         // (delete/deactivate), so confirm gets the danger red.
-                        backgroundColor: dangerColor.shade500,
-                        foregroundColor: titleColor,
+                        backgroundColor: Theme.of(context).colorScheme.error,
+                        foregroundColor: Theme.of(context).colorScheme.onError,
                       ),
                       onPressed: onConfirm,
                       child: Text(confirmText),

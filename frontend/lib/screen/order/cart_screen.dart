@@ -52,13 +52,14 @@ class CartScreen extends StatelessWidget {
                   final int quantity = line['quantity'] as int;
                   final double unitPrice =
                       double.tryParse((line['unit_price'] ?? '').toString()) ??
-                          0;
+                      0;
 
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     elevation: 1,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: ListTile(
                       title: Text(
                         '${line['product_name']}'
@@ -135,8 +136,9 @@ class _CheckoutPanel extends StatelessWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: cart.discountController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Discount (optional)'.tr,
                     border: const OutlineInputBorder(),
@@ -158,8 +160,10 @@ class _CheckoutPanel extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Subtotal'.tr,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      'Subtotal'.tr,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     Text(
                       '\$${cart.subtotal.toStringAsFixed(2)}',
                       style: const TextStyle(fontWeight: FontWeight.w600),
@@ -170,7 +174,10 @@ class _CheckoutPanel extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     'Tax and total are calculated by the server.'.tr,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -182,15 +189,21 @@ class _CheckoutPanel extends StatelessWidget {
                         ? null
                         : () => _onCreateOrder(context),
                     child: cart.isCheckingOut.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                              strokeWidth: 2,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
                           )
-                        : Text('Create Order'.tr,
+                        : Text(
+                            'Create Order'.tr,
                             style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w600)),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -217,10 +230,7 @@ class _CheckoutPanel extends StatelessWidget {
 
     if (id == null) return; // checkout already toasted the failure
 
-    ToastWidget.show(
-      message: 'Order #$id created',
-      type: ToastType.success,
-    );
+    ToastWidget.show(message: 'Order #$id created', type: ToastType.success);
 
     // Drop catalog + cart so Back from the detail returns to the order list.
     Get.until((route) => route.isFirst, id: 1);

@@ -1,146 +1,122 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static ThemeData light = ThemeData(
-    brightness: Brightness.light,
+  static final light = _build(Brightness.light);
+  static final dark = _build(Brightness.dark);
 
-    primaryColor: const Color(0xff35180C),
-
-    scaffoldBackgroundColor: const Color(0xffFFF9F7),
-
-    cardColor: Colors.white,
-
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white,
-      foregroundColor: Color(0xff24130C),
-      elevation: 0,
-    ),
-
-    colorScheme: const ColorScheme.light(
-      primary: Color(0xff35180C),
-      onPrimary: Colors.white,
-      primaryContainer: Color(0xffFFF0EB),
-      onPrimaryContainer: Color(0xff35180C),
-      secondary: Color(0xff9A4D21),
-      onSecondary: Colors.white,
-      surface: Colors.white,
-      onSurface: Color(0xff24130C),
-      error: Color(0xffCA0B00),
-    ),
-
-    inputDecorationTheme: InputDecorationThemeData(
-      filled: true,
-      fillColor: const Color(0xffFFF0EB),
-      hintStyle: TextStyle(color: Colors.grey.shade600),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 14,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: const BorderSide(
-          color: Color(0xff35180C),
-          width: 1,
-        ),
-      ),
-    ),
-
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xff35180C),
-        foregroundColor: Colors.white,
+  static ThemeData _build(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final colors =
+        ColorScheme.fromSeed(
+          seedColor: const Color(0xFF6F4E37),
+          brightness: brightness,
+        ).copyWith(
+          primary: dark ? const Color(0xFFE6B995) : const Color(0xFF35180C),
+          onPrimary: dark ? const Color(0xFF3E2617) : Colors.white,
+          primaryContainer: dark
+              ? const Color(0xFF513829)
+              : const Color(0xFFFFF0EB),
+          onPrimaryContainer: dark
+              ? const Color(0xFFFFDBC1)
+              : const Color(0xFF35180C),
+          surface: dark ? const Color(0xFF211C19) : Colors.white,
+          onSurface: dark ? const Color(0xFFF2E6DE) : const Color(0xFF24130C),
+          onSurfaceVariant: dark
+              ? const Color(0xFFD0BEB2)
+              : const Color(0xFF6F625B),
+          surfaceContainerHighest: dark
+              ? const Color(0xFF39302B)
+              : const Color(0xFFFFF0EB),
+          outlineVariant: dark
+              ? const Color(0xFF55473E)
+              : const Color(0xFFEADDD6),
+        );
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(20),
+      borderSide: BorderSide.none,
+    );
+    return ThemeData(
+      brightness: brightness,
+      colorScheme: colors,
+      primaryColor: colors.primary,
+      scaffoldBackgroundColor: dark
+          ? const Color(0xFF171310)
+          : const Color(0xFFFFF9F7),
+      cardColor: colors.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+      ),
+      cardTheme: CardThemeData(
+        color: colors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: colors.surfaceContainerHighest,
+        hintStyle: TextStyle(color: colors.onSurfaceVariant),
+        prefixIconColor: colors.onSurfaceVariant,
+        suffixIconColor: colors.onSurfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border.copyWith(
+          borderSide: BorderSide(color: colors.primary),
         ),
       ),
-    ),
-
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Color(0xff35180C),
-      foregroundColor: Colors.white,
-    ),
-
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white,
-      indicatorColor: const Color(0xffFFF0EB),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          color: states.contains(WidgetState.selected)
-              ? const Color(0xff35180C)
-              : Colors.grey.shade600,
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
         ),
       ),
-    ),
-
-    navigationRailTheme: const NavigationRailThemeData(
-      backgroundColor: Colors.white,
-      indicatorColor: Color(0xffFFF0EB),
-      selectedIconTheme: IconThemeData(
-        color: Color(0xff35180C),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
       ),
-    ),
-
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? const Color(0xff35180C)
-            : null,
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.primaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? colors.onPrimaryContainer
+                : colors.onSurfaceVariant,
+          ),
+        ),
       ),
-      trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? const Color(0xff35180C).withValues(alpha: 0.5)
-            : null,
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.primaryContainer,
+        selectedIconTheme: IconThemeData(color: colors.onPrimaryContainer),
+        unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
       ),
-    ),
-
-    dialogTheme: const DialogThemeData(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+        ),
       ),
-    ),
-
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: Color(0xff35180C),
-    ),
-
-    listTileTheme: const ListTileThemeData(
-      iconColor: Color(0xff35180C),
-    ),
-
-    dividerTheme: const DividerThemeData(
-      color: Color(0xffEADDD6),
-    ),
-  );
-
-  static ThemeData dark = ThemeData(
-    brightness: Brightness.dark,
-
-    primaryColor: const Color(0xff007bff),
-
-    scaffoldBackgroundColor: const Color(0xff121212),
-
-    cardColor: const Color(0xff1e1e1e),
-
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xff1e1e1e),
-      foregroundColor: Colors.white,
-      elevation: 0,
-    ),
-
-    colorScheme: const ColorScheme.dark(
-      primary: Color(0xff007bff),
-      secondary: Color(0xffffc107),
-      surface: Color(0xff1e1e1e),
-    ),
-  );
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
+        modalBackgroundColor: colors.surface,
+      ),
+      popupMenuTheme: PopupMenuThemeData(color: colors.surface),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.primary),
+      listTileTheme: ListTileThemeData(
+        iconColor: colors.primary,
+        textColor: colors.onSurface,
+      ),
+      dividerTheme: DividerThemeData(color: colors.outlineVariant),
+    );
+  }
 }

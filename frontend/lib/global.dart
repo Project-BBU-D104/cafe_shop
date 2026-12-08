@@ -14,11 +14,9 @@ import 'dart:io';
 
 final storage = locator<IStorageService>();
 
-
 String appName = "ePOS App";
 String deviceID = "";
 String appVersion = "0.0.0";
-
 
 String serverUrl = "";
 
@@ -47,7 +45,7 @@ Future<void> closeSnackbar() async {
 
 //Toaster (snackbar)
 SnackbarController? snackController;
-getSnackbar_({
+void getSnackbar_({
   required String title,
   required String description,
   required Icon icon,
@@ -67,14 +65,12 @@ getSnackbar_({
     overlayBlur: 0,
     shouldIconPulse: true,
     barBlur: 20,
-    duration: const Duration(
-      seconds: 3,
-    ),
+    duration: const Duration(seconds: 3),
     isDismissible: false,
   );
 }
 
-showSuccess(String title, String description) async {
+Future<void> showSuccess(String title, String description) async {
   if (Get.isSnackbarOpen == false) {
     getSnackbar_(
       title: title,
@@ -86,7 +82,7 @@ showSuccess(String title, String description) async {
   }
 }
 
-showWarning(String title, String description) async {
+Future<void> showWarning(String title, String description) async {
   if (Get.isSnackbarOpen) {
     await closeSnackbar();
   }
@@ -95,15 +91,12 @@ showWarning(String title, String description) async {
       title: title,
       description: description,
       background: const Color.fromARGB(148, 255, 153, 0),
-      icon: const Icon(
-        Icons.report_problem_outlined,
-        color: Colors.white,
-      ),
+      icon: const Icon(Icons.report_problem_outlined, color: Colors.white),
     );
   }
 }
 
-showError(String title, String description) async {
+Future<void> showError(String title, String description) async {
   if (Get.isSnackbarOpen) {
     await closeSnackbar();
   }
@@ -117,28 +110,20 @@ showError(String title, String description) async {
     );
   }
 }
- 
+
 ///get background blur/glass
 Widget get bgBlur {
   return BackdropFilter(
     filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-    child: Container(
-      color: Colors.transparent,
-    ),
+    child: Container(color: Colors.transparent),
   );
 }
- 
+
 Future<void> callPhone(String phone) async {
   if (Platform.isAndroid || Platform.isIOS) {
-    final Uri uri = Uri(
-      scheme: 'tel',
-      path: phone,
-    );
+    final Uri uri = Uri(scheme: 'tel', path: phone);
 
-    await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   } else if (Platform.isWindows) {
     // Windows: open browser/search or copy number
     // print("Phone call not supported on Windows: $phone");
@@ -159,9 +144,7 @@ Future<void> openGoogleMap(String value) async {
     String url = value;
 
     // Check if value is latitude,longitude
-    final coordinate = RegExp(
-      r'^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$',
-    );
+    final coordinate = RegExp(r'^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$');
 
     if (coordinate.hasMatch(value)) {
       url = "https://www.google.com/maps/search/?api=1&query=$value";
@@ -170,21 +153,12 @@ Future<void> openGoogleMap(String value) async {
     final Uri uri = Uri.parse(url);
 
     if (await canLaunchUrl(uri)) {
-      await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      showError(
-        "Error",
-        "Cannot open map",
-      );
+      showError("Error", "Cannot open map");
     }
   } catch (e) {
-    showError(
-      "Error",
-      e.toString(),
-    );
+    showError("Error", e.toString());
   }
 }
 

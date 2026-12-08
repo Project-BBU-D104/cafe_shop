@@ -57,14 +57,16 @@ class ProductVariantScreen extends StatelessWidget {
                                 }
 
                                 if (ctr.variantsList.isEmpty) {
-                                  return const Padding(
+                                  return Padding(
                                     padding: EdgeInsets.all(32),
                                     child: Center(
                                       child: Text(
                                         'No variants found',
                                         style: TextStyle(
                                           fontSize: 16,
-                                          color: Colors.grey,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),

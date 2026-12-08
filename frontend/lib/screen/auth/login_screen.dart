@@ -5,32 +5,20 @@ import 'package:frontend/screen/auth/widgets/login_form.dart';
 import 'package:frontend/screen/auth/widgets/login_header.dart';
 import 'package:get/get.dart';
 
-class LoginScreen
-    extends
-        StatelessWidget {
-  LoginScreen({
-    super.key,
-  });
+class LoginScreen extends StatelessWidget {
+  LoginScreen({super.key});
 
-  final loginCtr = Get.put(
-    LoginController(),
-  );
+  final loginCtr = Get.put(LoginController());
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(
-        0xFFFFF9F7,
-      ),
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 420,
-              ),
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
@@ -40,17 +28,11 @@ class LoginScreen
                   children: [
                     const LoginHeader(),
 
-                    const SizedBox(
-                      height: 18,
-                    ),
+                    const SizedBox(height: 18),
 
-                    LoginForm(
-                      loginCtr: loginCtr,
-                    ),
+                    LoginForm(loginCtr: loginCtr),
 
-                    const SizedBox(
-                      height: 14,
-                    ),
+                    const SizedBox(height: 14),
 
                     const ApiStatus(),
                   ],

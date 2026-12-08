@@ -177,8 +177,8 @@ class EditCategoryWidget extends StatelessWidget {
                 child: Obx(
                   () => ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      foregroundColor: const Color(0xFF102A43),
-                      backgroundColor: const Color(0xFF90CAF9),
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -201,6 +201,7 @@ class EditCategoryWidget extends StatelessWidget {
                             'Save'.tr,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
                   ),
