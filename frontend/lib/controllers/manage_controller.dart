@@ -70,12 +70,12 @@ class ManageController extends GetxController{
           "icon": Icons.person_rounded,
           "route": AppRoutes.user,
         },
-        {
-          "title": "Table Number",
-          "subtitle": "Table Number Management",
-          "icon": Icons.table_bar_rounded,
-          "route": AppRoutes.tableNumber,
-        },
+        // {
+        //   "title": "Table Number",
+        //   "subtitle": "Table Number Management",
+        //   "icon": Icons.table_bar_rounded,
+        //   "route": AppRoutes.tableNumber,
+        // },
         // {
         //   "title": "Settings",
         //   "subtitle": "System Settings",

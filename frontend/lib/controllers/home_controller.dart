@@ -80,7 +80,7 @@ class HomeController extends GetxController {
     Get.toNamed(AppRoutes.inventoryMovements, id: 1);
   }
 
-  void gotoTableNumber() {
-    Get.toNamed(AppRoutes.tableNumber, id: 1);
-  }
+  // void gotoTableNumber() {
+  //   Get.toNamed(AppRoutes.tableNumber, id: 1);
+  // }
 }

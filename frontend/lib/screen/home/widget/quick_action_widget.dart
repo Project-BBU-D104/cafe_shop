@@ -64,13 +64,13 @@ class QuickActionWidget extends StatelessWidget {
                 icon: Icons.inventory_2_rounded,
                 title: "Product",
               ),
-              CardFeatureWidget(
-                onTap: (){
-                  ctr.gotoTableNumber();
-                },
-                icon: Icons.table_bar_rounded,
-                title: "Table Number",
-              ),
+              // CardFeatureWidget(
+              //   onTap: (){
+              //     ctr.gotoTableNumber();
+              //   },
+              //   icon: Icons.table_bar_rounded,
+              //   title: "Table Number",
+              // ),
                
             ],
           )
