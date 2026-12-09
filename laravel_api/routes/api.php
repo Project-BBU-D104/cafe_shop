@@ -31,6 +31,8 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('products', ProductController::class)->only(['index', 'show']);
         // Variants carry the menu prices, so their reads stay open for cashiers too.
         Route::apiResource('products.variants', ProductVariantController::class)->only(['index', 'show']);
+        // Cashiers see ingredient stock read-only; only the role group below may change it.
+        Route::apiResource('ingredients', IngredientController::class)->only(['index', 'show']);
 
         Route::middleware('role:owner,admin,manager')->group(function (): void {
             // index/show are registered open above; re-registering them here would
@@ -42,7 +44,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('variants/{variant}/ingredients', [ProductIngredientController::class, 'store']);
             Route::patch('variants/{variant}/ingredients/{ingredient}', [ProductIngredientController::class, 'update']);
             Route::delete('variants/{variant}/ingredients/{ingredient}', [ProductIngredientController::class, 'destroy']);
-            Route::apiResource('ingredients', IngredientController::class);
+            Route::apiResource('ingredients', IngredientController::class)->except(['index', 'show']);
             Route::post('ingredients/{ingredient}/movements', [InventoryMovementController::class, 'store'])->whereNumber('ingredient');
             Route::get('inventory/movements', [InventoryMovementController::class, 'index']);
             Route::get('reports/sales', SalesReportController::class);

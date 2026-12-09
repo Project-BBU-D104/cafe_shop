@@ -26,35 +26,17 @@ class IngredientScreen extends StatelessWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            if (canManage)
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-                sliver: SliverToBoxAdapter(
-                  child: SearchWidget(title: 'Search Ingredient'),
-                ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+              sliver: SliverToBoxAdapter(
+                child: SearchWidget(title: 'Search Ingredient'),
               ),
+            ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 70),
               sliver: SliverFillRemaining(
                 hasScrollBody: false,
                 child: Obx(() {
-                  if (!canManage) {
-                    return Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Center(
-                        child: Text(
-                          'You do not have access to ingredients'.tr,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
                   if (ingCtr.isLoading.value &&
                       ingCtr.ingredientsList.isEmpty) {
                     return const Padding(

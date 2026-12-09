@@ -73,8 +73,9 @@ All routes below are registered in `laravel_api/routes/api.php`.
 
 | Method | Full URL | Access |
 |---|---|---|
-| GET/POST | `http://127.0.0.1:8000/api/v1/ingredients` | owner, admin, manager |
-| GET | `http://127.0.0.1:8000/api/v1/ingredients/{ingredient}` | owner, admin, manager |
+| GET | `http://127.0.0.1:8000/api/v1/ingredients` | Authenticated (read-only for cashiers) |
+| POST | `http://127.0.0.1:8000/api/v1/ingredients` | owner, admin, manager |
+| GET | `http://127.0.0.1:8000/api/v1/ingredients/{ingredient}` | Authenticated (read-only for cashiers) |
 | PUT/PATCH | `http://127.0.0.1:8000/api/v1/ingredients/{ingredient}` | owner, admin, manager |
 | DELETE | `http://127.0.0.1:8000/api/v1/ingredients/{ingredient}` | owner, admin, manager |
 
@@ -110,7 +111,7 @@ accepts `?ingredient_id=`. Each row includes its `ingredient` (`name`, `unit`,
 | GET | `http://127.0.0.1:8000/api/v1/shifts/current` | cashier, manager; caller's open shift as `{"data": shift}` or `{"data": null}` |
 | POST | `http://127.0.0.1:8000/api/v1/shifts/start` | cashier, manager |
 | POST | `http://127.0.0.1:8000/api/v1/shifts/{shift}/close` | cashier, manager |
-| GET | `http://127.0.0.1:8000/api/v1/shifts` | owner, admin, manager |
+| GET | `http://127.0.0.1:8000/api/v1/shifts` | owner, admin, manager; each row includes `user_name` (who ran the shift) |
 
 ### Orders
 

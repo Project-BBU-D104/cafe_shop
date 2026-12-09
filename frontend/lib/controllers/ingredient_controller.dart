@@ -76,9 +76,6 @@ class IngredientController extends GetxController {
   }
 
   Future<void> onGetIngredients() async {
-    // Cashiers cannot read ingredients; skip the guaranteed 403.
-    if (!canManage) return;
-
     try {
       isLoading.value = true;
 

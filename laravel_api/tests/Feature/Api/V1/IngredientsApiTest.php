@@ -137,12 +137,14 @@ class IngredientsApiTest extends TestCase
             ->assertJsonPath('data.0.is_low_stock', true);
     }
 
-    public function test_cashiers_cannot_read_or_create_ingredients(): void
+    public function test_cashiers_can_read_but_not_change_ingredients(): void
     {
-        $this->authenticate(UserRole::Cashier);
+        $shop = $this->authenticate(UserRole::Cashier);
+        Ingredient::create(['shop_id' => $shop->id, 'name' => 'Milk', 'unit' => 'L']);
 
-        $this->getJson('/api/v1/ingredients')->assertForbidden();
-        $this->postJson('/api/v1/ingredients', ['name' => 'Milk', 'unit' => 'L'])->assertForbidden();
+        // Cashiers see stock read-only; every write stays role-gated.
+        $this->getJson('/api/v1/ingredients')->assertOk()->assertJsonCount(1, 'data');
+        $this->postJson('/api/v1/ingredients', ['name' => 'Sugar', 'unit' => 'kg'])->assertForbidden();
     }
 
     public function test_store_rejects_stock_values_with_excess_precision(): void
