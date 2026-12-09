@@ -24,6 +24,7 @@ Backend (from `laravel_api/`):
 
 Frontend (from `frontend/`):
 - `flutter pub get` · `flutter run -d chrome` · `flutter analyze` — run on web/Chrome (no physical device)
+  - Offline machines: use `flutter run -d chrome --no-web-resources-cdn` (CanvasKit otherwise loads from a CDN and the app stays blank).
 - `flutter test` — all tests; `flutter test test/category_controller_test.dart` — single file
 - Requires `frontend/assets/.env` with `API_URL` (loaded by `main.dart`); use `http://localhost:8000` for Chrome (`http://10.0.2.2:8000` is only for the Android emulator)
 
