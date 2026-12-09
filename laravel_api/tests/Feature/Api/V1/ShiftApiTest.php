@@ -75,6 +75,24 @@ class ShiftApiTest extends TestCase
             ->assertJsonPath('data', null);
     }
 
+    public function test_history_includes_who_ran_the_shift(): void
+    {
+        $manager = $this->authenticate(UserRole::Manager);
+        $cashier = User::create([
+            'shop_id' => $manager->shop_id,
+            'name' => 'Night Cashier',
+            'email' => fake()->unique()->safeEmail(),
+            'password' => 'password',
+            'role' => UserRole::Cashier,
+            'is_active' => true,
+        ]);
+        $this->createShift($cashier);
+
+        $this->getJson('/api/v1/shifts')
+            ->assertOk()
+            ->assertJsonPath('data.0.user_name', 'Night Cashier');
+    }
+
     private function authenticate(UserRole $role = UserRole::Cashier): User
     {
         $shop = Shop::create(['name' => 'Coffee Shop', 'code' => fake()->unique()->lexify('??????')]);

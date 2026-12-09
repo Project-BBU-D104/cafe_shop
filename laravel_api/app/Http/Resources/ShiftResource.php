@@ -16,6 +16,8 @@ class ShiftResource extends JsonResource
             'id' => $this->id,
             'shop_id' => $this->shop_id,
             'user_id' => $this->user_id,
+            // Who ran the shift; eager-loaded by the history endpoint.
+            'user_name' => $this->user?->name,
             'started_at' => $this->started_at,
             'ended_at' => $this->ended_at,
             'opening_cash' => $this->opening_cash,

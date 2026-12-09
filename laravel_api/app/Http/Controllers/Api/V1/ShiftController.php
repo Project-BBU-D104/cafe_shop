@@ -20,6 +20,7 @@ class ShiftController extends Controller
         return ShiftResource::collection(
             Shift::query()
                 ->where('shop_id', $request->user()->shop_id)
+                ->with('user')
                 ->orderByDesc('started_at')
                 ->paginate()
         );
